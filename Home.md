@@ -1,12 +1,18 @@
 # TigerWolves Wiki
 
-Documentation for the TigerWolves run club app.
-
-## Contents
-
-- [Architecture Decisions](Architecture-Decisions) — ADRs and key technical choices
-- [DB Migration Plan](DB-Migration-Plan) — Strategy for moving from Google Sheets to Postgres
+Documentation for the TigerWolves run club app — live at [tigerwolves.vercel.app](https://tigerwolves.vercel.app).
 
 ---
 
-_Wiki structure is a work in progress — see GitHub issue #138 for the plan._
+## For Run Leaders
+
+- [How to Use the App](Leader-Guide) — planning a workout, generating the Heylo post, managing the library
+
+## For Developers
+
+- [Architecture Overview](Architecture-Overview) — stack, data flow, key design decisions
+- [Local Setup](Local-Setup) — clone, env vars, running locally
+- [Contributing](Contributing) — branching, story workflow, PR checklist
+- [Architecture Decisions](Architecture-Decisions) — ADRs and key technical choices
+- [DB Migration Plan](DB-Migration-Plan) — strategy for moving from Google Sheets to Postgres
+- [Release Roadmap](Release-Roadmap) — current sprint state and upcoming releases
