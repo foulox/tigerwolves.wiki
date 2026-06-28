@@ -19,11 +19,27 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 - Override workout type on Plan page (#13)
 - Edit existing workout or variation (#70)
 
+### Test Coverage + Wiki ✓ (2026-06-28)
+- Strengthen postBuilder fallback assertion + scope vitest to `__tests__/` only (PR #145)
+- Add placeholder test + distinct instructions in fallback test (PR #147)
+- GitHub Wiki fully built — 8 pages covering both leader and developer personas (#138)
+
 ---
 
 ## In progress / up next
 
-### DB Sprint (Epic #82) — next release
+### Pre-DB Sprint — infrastructure
+Must complete before DB Sprint begins.
+
+| # | Story | Status |
+|---|-------|--------|
+| #149 | Investigate and upgrade Clerk tier for staging + MFA | backlog |
+| #133 | Add staging environment | backlog, blocked by #149 |
+| #148 | Protect Admin page with auth | backlog |
+
+---
+
+### DB Sprint (Epic #82) — next major release
 **Goal:** Replace Google Sheets with Vercel Postgres (Neon) before scaling to ~30 runners.
 
 | # | Story | Status |

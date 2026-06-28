@@ -23,9 +23,9 @@ These are gaps leaders and participants will hit today. All are on the roadmap.
 | Run leader roster and rotation order are hardcoded in source code — joining, leaving, or reordering requires a code change | Planned — [#87](https://github.com/foulox/tigerwolves/issues/87), Release 3 |
 | Turnaround point must be set manually in the library — if not set, the post shows `[add before posting]` with no prompt | Planned — [#146](https://github.com/foulox/tigerwolves/issues/146) |
 | Admin page has no login protection — anyone who knows the URL can reach it | Planned — [#148](https://github.com/foulox/tigerwolves/issues/148) |
-| No staging environment — every merge goes straight to production | Planned — [#133](https://github.com/foulox/tigerwolves/issues/133) |
+| No staging environment — every merge goes straight to production | Planned — [#133](https://github.com/foulox/tigerwolves/issues/133), blocked by #149 |
 | Data lives in Google Sheets — no relational queries, no history, no concurrent writes | In progress — DB Sprint [#82](https://github.com/foulox/tigerwolves/issues/82) |
-| Clerk free tier may need upgrading to support MFA and authenticated E2E tests | To investigate before E2E test suite expands |
+| Clerk free tier may not support staging environment + MFA + authenticated E2E tests | Investigating — [#149](https://github.com/foulox/tigerwolves/issues/149) |
 
 ---
 
