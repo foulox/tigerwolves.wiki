@@ -111,7 +111,7 @@ Shows upcoming Tuesdays with the assigned workout type, leader, and workout name
 
 ## The Admin page
 
-Go directly to [tigerwolves.vercel.app/admin](https://tigerwolves.vercel.app/admin) — it's not in the bottom nav.
+The Admin page is not in the bottom nav. To get there: open the **Library** tab and tap the **⚙ gear icon** in the top right corner (only visible when signed in as a leader).
 
 Use this page to **regroup standalone workouts into a family**. For example, if you have a "Tempo Ladder" workout and a "Tempo Ladder (Longer)" workout filed separately, Admin lets you link them so they appear together as Standard/Longer variations in the Plan picker.
 
