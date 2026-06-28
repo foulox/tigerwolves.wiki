@@ -1,8 +1,20 @@
 # DB Migration Plan
 
-Strategy for migrating TigerWolves from Google Sheets to Vercel Postgres (Neon).
+Strategy for migrating TigerWolves from Google Sheets to Neon Postgres.
 
 **Status:** Planned — tracked in Epic #82. Grooming session pending before any `ready-to-build` labels are applied.
+
+---
+
+## Infrastructure decisions
+
+**Database: Neon (directly, not via Vercel integration)**
+We'll use [Neon](https://neon.tech) directly rather than through Vercel's database integration. Same underlying database, simpler billing, and avoids lock-in to Vercel's abstraction layer.
+
+Neon free tier limits: 1 project, 0.5 GB storage, 10 compute hours/month. Expected to be sufficient for a run club app at 30 users. Monitor usage after launch — upgrade if needed.
+
+**Auth: Clerk**
+Currently on the free tier. One known upgrade trigger: E2E tests (Playwright) need to authenticate as a real leader. Clerk's free tier may require upgrading to support test users or MFA bypass in test environments — verify before running authenticated E2E tests at scale.
 
 ---
 

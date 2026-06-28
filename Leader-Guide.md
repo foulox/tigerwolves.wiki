@@ -137,6 +137,22 @@ This is a suggestion — you can always override it on the Plan page.
 
 ---
 
+## Sending feedback
+
+The app has a built-in feedback button on the **Schedule page** — look for the speech bubble icon in the top right corner. Tap it, write what's on your mind, and submit. Your feedback goes directly to the development team as a GitHub issue.
+
+You don't need to be signed in to send feedback — anyone can use it.
+
+**What to share:**
+- Something that felt slow or confusing
+- A feature you wish existed
+- A bug you hit (describe what you did and what happened)
+- Anything that would make Tuesday planning easier
+
+Every piece of feedback is read and considered for the roadmap. The more specific, the more useful.
+
+---
+
 ## Tips
 
 - **Plan ahead** — the app works best when you plan a day or two before Tuesday, not the morning of

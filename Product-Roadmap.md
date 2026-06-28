@@ -25,6 +25,7 @@ These are gaps leaders and participants will hit today. All are on the roadmap.
 | Admin page has no login protection — anyone who knows the URL can reach it | Planned — [#148](https://github.com/foulox/tigerwolves/issues/148) |
 | No staging environment — every merge goes straight to production | Planned — [#133](https://github.com/foulox/tigerwolves/issues/133) |
 | Data lives in Google Sheets — no relational queries, no history, no concurrent writes | In progress — DB Sprint [#82](https://github.com/foulox/tigerwolves/issues/82) |
+| Clerk free tier may need upgrading to support MFA and authenticated E2E tests | To investigate before E2E test suite expands |
 
 ---
 
