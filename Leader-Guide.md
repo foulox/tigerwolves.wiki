@@ -10,20 +10,54 @@ The TigerWolves app helps run leaders plan Tuesday morning workouts and generate
 
 ---
 
-## Signing in
+## Getting a login
 
-Go to [tigerwolves.vercel.app](https://tigerwolves.vercel.app) and tap **Sign in** in the top right. Use the email address associated with your leader account. Visitors can browse the schedule and library without signing in — the Plan tab only appears after you sign in.
+The app uses email-based sign-in. To get access as a run leader:
+
+1. **Ask Lou** to add your email address to the leader list in Clerk (the auth system)
+2. Once added, go to [tigerwolves.vercel.app/sign-in](https://tigerwolves.vercel.app/sign-in)
+3. Enter your email — you'll receive a one-time code
+4. Enter the code and you're in
+
+You don't create a password. Each time you sign in, a fresh code is sent to your email. On mobile, once you've signed in once, you'll stay signed in unless you explicitly sign out.
 
 ---
 
-## Planning a workout (the Plan tab)
+## Navigating the app
 
-This is where you generate the weekly Heylo post.
+The app has a bottom navigation bar with four tabs:
 
-1. **Open the Plan tab** — you'll see the upcoming Tuesday's date, workout type suggestion (based on the week of the month), and a list of suggested workouts from the library.
-2. **Pick a workout** — tap a workout card to select it. If the workout has variations (Standard + Longer), you can select up to two.
-3. **Review the post preview** — the app generates the full Heylo post: header, date, location block, workout description, turnaround point, and the leader/roster footer.
-4. **Copy and post** — tap the copy button and paste directly into Heylo.
+| Tab | Who can see it | What it's for |
+|-----|---------------|---------------|
+| **Schedule** | Everyone | Upcoming Tuesdays — leader, workout type, workout name |
+| **Plan** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
+| **Library** | Everyone (leaders can edit) | Browse, add, edit, and delete workouts |
+| **Races** | Everyone | Upcoming races with countdowns |
+
+The **Plan** tab only appears after you sign in — visitors see three tabs, leaders see four.
+
+The **Admin** page is not in the bottom nav. Access it directly at [tigerwolves.vercel.app/admin](https://tigerwolves.vercel.app/admin). It's for structural changes to the workout library (regrouping workouts into families) and is intended for leaders only.
+
+---
+
+## Signing in
+
+Go to [tigerwolves.vercel.app](https://tigerwolves.vercel.app) and tap **Sign in** in the top right corner of the Schedule page. On mobile, your profile button appears in the top right of the Library and Races pages once signed in.
+
+To sign out, tap your profile icon and select **Sign out**.
+
+---
+
+## Planning a workout (Plan tab)
+
+This is where you generate the weekly Heylo post. It's only visible after signing in.
+
+1. **Open the Plan tab** from the bottom nav
+2. You'll see the upcoming Tuesday's date and a suggested workout type (based on the week of the month)
+3. **Pick a workout** from the suggested list — tap a card to select it
+4. If the workout has variations (Standard + Longer), you can select up to two cards
+5. **Review the post preview** — the app generates the full Heylo post: header, date, location block, workout description, turnaround point, and the leader/roster footer
+6. **Copy and post** — tap the copy button and paste directly into Heylo
 
 ### Turnaround point
 
@@ -31,21 +65,21 @@ For interval workouts, the app auto-calculates where runners should turn around 
 
 ### Overriding the workout type
 
-The Schedule tab shows the suggested workout type for each Tuesday. On the Plan page you can override this if you're running something different — tap the type chip to change it. The override saves to the schedule.
+On the Plan page, tap the workout type chip to change it if you're running something different from the suggestion. The override saves to the schedule.
 
 ---
 
 ## The Workout Library (Library tab)
 
-The library is the collection of all TigerWolves workouts. Visitors can browse; leaders can add, edit, and delete.
+The library is the collection of all TigerWolves workouts. Anyone can browse; only signed-in leaders can add, edit, and delete.
 
 ### Browsing
 
-Workouts are grouped by **Category** (Quality, Long, Easy) and then **Type** (Hills, Broken Tempo, Ladder, etc.). Use the filter chips to narrow down. Each card shows the workout name, description, distance/time, and coaching notes.
+Workouts are grouped by **Category** (Quality, Long, Easy) and then **Type** (Hills, Broken Tempo, Ladder, etc.). Use the filter chips at the top to narrow down. Each card shows the workout name, description, distance/time, and coaching notes.
 
 ### Adding a workout
 
-Tap the **+** button. Fill in:
+Tap the **+** button (bottom right). Fill in:
 - **Name** — what you call it (e.g. "Tempo Ladder")
 - **Type** — the workout category/type (Hills, Broken Tempo, etc.)
 - **Instructions** — the full workout in the standard format: `WU: Xmin. Main: [intervals]. CD: Xmin.`
@@ -57,21 +91,31 @@ Optional fields: Lap Structure, Energy System, HR Zone, RPE, Coaching Notes, Map
 
 ### Editing a workout
 
-Tap the pencil icon on any workout card. Same fields as adding. Changes save immediately.
+Tap the pencil ✎ icon on any workout card. Same fields as adding. Changes save immediately.
+
+### Deleting a workout
+
+Tap the trash 🗑 icon on any workout card. This is permanent — be sure before deleting.
 
 ### Workout families (Standard + Longer)
 
 A workout can have a base version and one or more progressions. The **Progression** field (1, 2, 3…) determines order. When you select two variations on the Plan page, the post automatically formats them as Standard and Longer sections.
 
-### Regrouping workouts (Admin tab)
-
-If you have standalone workouts that belong together as a family, use the Admin page to regroup them. Select the workouts and assign the family relationship. This is a structural change — use it carefully.
-
 ---
 
 ## The Schedule (Schedule tab)
 
-Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order. The schedule is read-only here — changes happen on the Plan page.
+Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order. This view is read-only — changes to the workout or type happen on the Plan page.
+
+---
+
+## The Admin page
+
+Go directly to [tigerwolves.vercel.app/admin](https://tigerwolves.vercel.app/admin) — it's not in the bottom nav.
+
+Use this page to **regroup standalone workouts into a family**. For example, if you have a "Tempo Ladder" workout and a "Tempo Ladder (Longer)" workout filed separately, Admin lets you link them so they appear together as Standard/Longer variations in the Plan picker.
+
+This is a structural change to the library — use it carefully and only when you're sure the workouts belong together.
 
 ---
 
@@ -87,12 +131,13 @@ The app suggests a workout type based on the Tuesday of the month:
 | 4th Tuesday | Ladder or Superset |
 | 5th Tuesday | Straight Tempo or Threshold |
 
-This is a suggestion — you can override it on the Plan page.
+This is a suggestion — you can always override it on the Plan page.
 
 ---
 
 ## Tips
 
 - **Plan ahead** — the app works best when you plan a day or two before Tuesday, not the morning of
-- **Instructions format matters** — the turnaround auto-calculation relies on the `WU: / Main: / CD:` format. If the instructions are freeform, the turnaround will fall back to `[add before posting]`
-- **Coaching Notes** — these are internal only and don't appear in the Heylo post; use them for cues you want to remember at the track
+- **Instructions format matters** — the turnaround auto-calculation relies on the `WU: / Main: / CD:` format. If instructions are freeform, the turnaround falls back to `[add before posting]`
+- **Coaching Notes** — these are internal only and never appear in the Heylo post; use them for cues you want to remember at the track
+- **Stay signed in** — on mobile, you'll stay signed in between sessions unless you sign out manually
