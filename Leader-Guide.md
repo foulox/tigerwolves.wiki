@@ -107,6 +107,8 @@ A workout can have a base version and one or more progressions. The **Progressio
 
 Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order. This view is read-only — changes to the workout or type happen on the Plan page.
 
+> **Note:** The run leader roster and rotation order are currently hardcoded in the app's source code (`lib/data.ts`). If a leader joins or leaves, or the rotation order changes, a developer needs to update the code. Making the roster editable in the app is planned — see the [Product Roadmap](Product-Roadmap).
+
 ---
 
 ## The Admin page
