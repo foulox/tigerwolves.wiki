@@ -27,14 +27,54 @@
 - Simpler billing — Neon's free tier is separate from Vercel spend
 - No lock-in to Vercel's database abstraction layer
 - Free tier is expected to be sufficient at ~30 users; monitor after launch
-- Prisma connects directly to Neon's connection string — no Vercel-specific SDK needed
+- ~~Prisma connects directly to Neon's connection string — no Vercel-specific SDK needed~~ **Superseded, see amendment below.**
+
+### ADR-003 amendment (2026-07-03) — Prisma was never adopted
+
+**Context:** #85 (replace Apps Script endpoints with DB queries) shipped using `@neondatabase/serverless`'s raw tagged-template SQL directly in `lib/db.ts`, not Prisma.
+
+**Decision:** Keep the direct-SQL approach rather than retrofitting Prisma. It's a small, well-understood query surface (4 tables, no complex joins), and Prisma would add a build step and generated-client dependency for limited benefit at this scale.
+
+**Consequences:**
+- No ORM — queries are raw SQL strings via tagged templates, type safety comes from manually-written row-mapping functions in `lib/db.ts`
+- `dbRegroupFamily`'s multi-statement update must use the driver's `sql.transaction([...])` API for real atomicity — a hand-rolled `BEGIN`/`UPDATE`/`COMMIT` across separate `sql\`...\`` calls does **not** work, because Neon's serverless HTTP driver executes each tagged-template call as an independent one-shot request with no shared session (found and fixed during `/review` of PR #155)
+- The originally-planned normalized schema (`RunSeries`, `WorkoutVariation` as separate tables) was also not built — see [DB Migration Plan](DB-Migration-Plan#schema-as-shipped-2026-07-03) for what actually shipped and its implications for Release 3
 
 ---
 
-## ADR-002 — Staging Environment (2026-06-20)
+## ADR-002 — Staging Environment (2026-06-20, implemented 2026-06-30)
 
 **Context:** Merging to `main` auto-deploys to production (tigerwolves.vercel.app). At 6 users this is acceptable; at 30+ it creates risk.
 
-**Decision:** Add a `staging` branch connected to a Vercel preview deployment before user count reaches ~30. Track in issue #133.
+**Decision:** Add a `staging` branch connected to a Vercel preview deployment before user count reaches ~30. Tracked in issue #133 (closed).
 
-**Consequences:** PRs can be smoke-tested on staging before promoting to `main`.
+**Consequences:** PRs can be smoke-tested on staging before promoting to `main`. See ADR-004 for how database isolation on staging actually works.
+
+---
+
+## ADR-004 — Staging database isolation via Neon's Vercel integration (2026-07-03)
+
+**Context:** Before smoke-testing PR #155's write paths (add/edit/delete workout) on staging, it looked like `DATABASE_URL` was a single shared value across Preview and Production in `vercel env ls` — raising a real concern that testing on staging could corrupt production data.
+
+**Decision:** No action needed — Neon's native Vercel integration already auto-provisions an isolated database branch per git branch for Preview deployments, named `preview/<branch-name>` (e.g. `preview/staging`). `vercel env ls` shows one `DATABASE_URL` *name* because the integration dynamically resolves it to a different actual connection string per deployment; this isn't visible via a simple env var listing.
+
+**Verified, not assumed:** inserted a uniquely-named row directly into the `preview/staging` Neon branch, confirmed it did not appear in `main`, then deleted it. Confirmed genuinely separate databases before trusting the assumption.
+
+**Consequences:**
+- Staging is safe to test destructive operations against (add/edit/delete/regroup) without risk to production data
+- Don't infer database isolation (or lack of it) from `vercel env ls` alone — check actual Neon branches (`neonctl branches list --project-id <id>`) if this matters again
+- This pattern will matter again for any future preview/branch database work — the isolation is automatic and free, no manual per-branch provisioning needed
+
+---
+
+## ADR-005 — Clerk `signInUrl` belongs in `proxy.ts`, not env vars (2026-07-03)
+
+**Context:** #157 — `auth.protect()` in `proxy.ts` was redirecting unauthenticated visits to protected routes (`/plan`, `/admin`) to Clerk's hosted Account Portal instead of the app's own `/sign-in` page, causing a sign-in loop. The app already had a custom `/sign-in` page; `auth.protect()` just didn't know about it.
+
+**Decision:** Hardcode `signInUrl: '/sign-in'` as a `clerkMiddleware()` option in `proxy.ts`, rather than setting `NEXT_PUBLIC_CLERK_SIGN_IN_URL` as a Vercel environment variable (which was the first fix attempted and technically works, since `<ClerkProvider>` and `clerkMiddleware()` both fall back to that env var — but only `clerkMiddleware()`'s own config, read server-side via `proxy.ts`, actually matters for this specific bug).
+
+**Consequences:**
+- Single source of truth lives in git, not in a manually-managed Vercel dashboard value — removes the exact class of failure that caused this bug (a value that was supposed to exist but didn't)
+- `<ClerkProvider>` in `app/layout.tsx` needs no `signInUrl` prop at all — nothing in the codebase uses `useClerk`/`redirectToSignIn`/`<SignInButton>`, so it was never actually consuming that config
+- `/sign-in` is a fixed, unchanging app route — there's no reason for it to vary by environment, so it doesn't need to be an env var in the first place
+- **Separately found in the same investigation:** an invalid `CLERK_SECRET_KEY` in Vercel Production was also blocking sign-in completion — a live secret misconfiguration, unrelated to this architectural fix. Worth remembering these can compound: fixing the redirect bug alone wasn't sufficient to restore working sign-in.

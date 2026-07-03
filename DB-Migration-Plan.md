@@ -2,7 +2,9 @@
 
 Strategy for migrating TigerWolves from Google Sheets to Neon Postgres.
 
-**Status:** Planned — tracked in Epic #82. Grooming session pending before any `ready-to-build` labels are applied.
+**Status:** Shipped (2026-07-03) — #83, #84, #85 complete, tracked in Epic #82. #86 (remove Sheets dependency entirely) is next, now unblocked.
+
+**Implementation deviated from this plan in one significant way:** reads and writes use raw `@neondatabase/serverless` tagged-template SQL (`lib/db.ts`), not Prisma. Prisma was the original plan (see ADR-003) but wasn't actually adopted — the lighter-weight direct-SQL approach was used instead. The schema below and the phase breakdown are otherwise accurate to what shipped. See [ADR-003 amendment](Architecture-Decisions#adr-003-amendment) for why.
 
 ---
 
@@ -32,7 +34,7 @@ The target user count (~30 runners) is the right time to migrate — before it b
 
 ---
 
-## Target schema (draft)
+## Target schema (draft) — superseded, see "Schema as shipped" below
 
 ```
 RunSeries      id, name, day_of_week, location, heylo_template, created_at
@@ -47,6 +49,25 @@ Race           id, run_series_id, date, name, distance, location
 
 Schema is designed around clean, normalized data — not a 1:1 mirror of the Sheets structure.
 
+## Schema as shipped (2026-07-03)
+
+**Important divergence:** the normalized schema above was never built. What actually shipped (`scripts/migrate.sql`) is much closer to the original Sheets shape:
+
+```
+workouts       id, name, sport, category, type, reason, instructions, dist_time,
+               lap_structure, energy_system, hr_zone, rpe, last_ran, coaching_notes,
+               map_link, variation TEXT, progression INT, author, race_types TEXT[],
+               training_phases TEXT[], has_turnaround, turnaround_distance,
+               UNIQUE(name, variation)
+schedule       date (PK), workout_type, leader, workout_name TEXT
+races          date, name, distance, location, PK(date, name)
+run_leaders    id, run_id TEXT, name, sort_order, active, UNIQUE(run_id, name)
+```
+
+There is **no `RunSeries` table, no `WorkoutVariation` table, and no foreign keys** — `schedule.workout_name` and `workouts.variation` are plain text fields, the same denormalized shape as the Sheets version. `run_leaders.run_id` is a bare string (`'tigerwolves'`) rather than a foreign key to a `RunSeries` row.
+
+**Why this matters for the roadmap:** Release 3 ("Run Series Foundation," Epic #102) explicitly depends on the DB Sprint providing a real `RunSeries` entity. It doesn't exist yet — Release 3 will need its own schema migration before that work can start, not just app-layer changes on top of what #85 shipped. Update Release 3's dependency note accordingly when grooming it.
+
 ---
 
 ## Migration phases
@@ -58,19 +79,20 @@ Targeted normalization before migration to answer schema design questions:
 - Identify workouts that should be merged as variation families
 - Fill missing `hasTurnaround` flags where possible
 
-### Phase 2 — Provision and seed (#83, #84)
-- Provision Vercel Postgres (Neon) and define schema with Prisma (#83)
+### Phase 2 — Provision and seed (#83, #84) ✓ done
+- Provision Neon and define schema directly with raw SQL (`scripts/migrate.sql`) — not Prisma, see schema-as-shipped note above (#83)
 - Write ETL seed script that imports from Sheets into Postgres (#84)
 - Seed script doubles as the final cleanup layer — remaining normalization happens here
 
-### Phase 3 — Migrate reads (#85)
-- Replace Apps Script `doGet()` calls in `lib/sheets.ts` with Prisma queries
-- Both data sources run in parallel during transition; verify parity
+### Phase 3 — Migrate reads (#85) ✓ done
+- Replaced Apps Script `doGet()` calls with `lib/db.ts` queries (`@neondatabase/serverless`, raw SQL) — not Prisma
+- `lib/sheets.ts` now just wraps `lib/db.ts`'s reads in `unstable_cache`; the old Sheets-column mapping functions were relocated to `scripts/seed.ts`, their only remaining consumer
+- A `/review` pass on the PR found and fixed 6 real bugs before merge: a hand-rolled DB transaction that wasn't actually atomic (Neon's HTTP driver doesn't support session-based transactions via bare `BEGIN`/`COMMIT`), a cache-tag gap that meant writes didn't invalidate cached reads, a dropped error-handling fallback, and duplicated auth-check logic
 
-### Phase 4 — Migrate writes and cut over (#86)
-- Replace Apps Script `doPost()` calls in `app/actions.ts` with Prisma mutations
-- Remove `lib/sheets.ts` and `scripts/apps-script.gs` once cut over is verified
-- Sheets becomes a read-only backup
+### Phase 4 — Migrate writes and cut over (#86) — next, unblocked
+- Replace remaining Apps Script `doPost()` references and `SHEETS_URL` env var
+- Remove `scripts/apps-script.gs` once cut over is verified
+- Sheets becomes a read-only backup, or removed entirely if no longer needed
 
 ---
 

@@ -12,14 +12,14 @@ The TigerWolves app helps run leaders plan Tuesday morning workouts and generate
 
 ## Getting a login
 
-The app uses email-based sign-in. To get access as a run leader:
+Sign-up is invite-only (Restricted mode is on in Clerk — see [Architecture Overview](Architecture-Overview#auth-model)). To get access as a run leader:
 
-1. **Ask Lou** to add your email address to the leader list in Clerk (the auth system)
-2. Once added, go to [tigerwolves.vercel.app/sign-in](https://tigerwolves.vercel.app/sign-in)
-3. Enter your email — you'll receive a one-time code
-4. Enter the code and you're in
+1. **Ask Lou** to send you an invite from the Clerk dashboard
+2. You'll get an invite email — click the link
+3. Set a password, or use **Continue with Google** to skip passwords entirely
+4. You're in — go to [tigerwolves.foulox.me](https://tigerwolves.foulox.me)
 
-You don't create a password. Each time you sign in, a fresh code is sent to your email. On mobile, once you've signed in once, you'll stay signed in unless you explicitly sign out.
+No password transfer happens between Clerk instances if the app's auth setup ever changes again — if you're ever asked to sign in again from scratch, it means a new invite went out and you'll set a new password then too.
 
 ---
 
@@ -36,13 +36,13 @@ The app has a bottom navigation bar with four tabs:
 
 The **Plan** tab only appears after you sign in — visitors see three tabs, leaders see four.
 
-The **Admin** page is not in the bottom nav. Access it directly at [tigerwolves.vercel.app/admin](https://tigerwolves.vercel.app/admin). It's for structural changes to the workout library (regrouping workouts into families) and is intended for leaders only.
+The **Admin** page is not in the bottom nav. Access it directly at [tigerwolves.foulox.me/admin](https://tigerwolves.foulox.me/admin). It's for structural changes to the workout library (regrouping workouts into families) and is intended for leaders only.
 
 ---
 
 ## Signing in
 
-Go to [tigerwolves.vercel.app](https://tigerwolves.vercel.app) and tap **Sign in** in the top right corner of the Schedule page. On mobile, your profile button appears in the top right of the Library and Races pages once signed in.
+Go to [tigerwolves.foulox.me](https://tigerwolves.foulox.me) and tap **Sign in** in the top right corner of the Schedule page. On mobile, your profile button appears in the top right of the Library and Races pages once signed in.
 
 To sign out, tap your profile icon and select **Sign out**.
 

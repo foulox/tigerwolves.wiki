@@ -24,32 +24,37 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 - Add placeholder test + distinct instructions in fallback test (PR #147)
 - GitHub Wiki fully built — 8 pages covering both leader and developer personas (#138)
 
+### Pre-DB Sprint — infrastructure ✓ (2026-06-30)
+- #149 Investigate and upgrade Clerk tier for staging + MFA — closed
+- #133 Add staging environment — closed
+- #148 Protect Admin page with auth — closed (PR #150)
+
+### DB Sprint (Epic #82) ✓ (2026-07-03)
+**Goal:** Replace Google Sheets with Neon Postgres before scaling to ~30 runners.
+
+| # | Story | Status |
+|---|-------|--------|
+| #83 | Provision Neon Postgres and define schema | done |
+| #84 | Seed DB from Google Sheets | done |
+| #85 | Replace Apps Script endpoints with DB queries | done — merged as PR #155, six real bugs found and fixed via `/review` (fake DB transaction, broken cache invalidation, lost error handling, duplicated auth checks, dead code) |
+
+Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as originally planned — see [DB Migration Plan](DB-Migration-Plan) for the corrected strategy.
+
+### Clerk Production Cutover ✓ (2026-07-03)
+- #130 Provision Clerk production instance and migrate leaders — closed, all 6 leaders invited
+- #157 Bug: sign-in loop, `auth.protect()` fell back to Clerk's Account Portal — closed (PR #158)
+- Separately found and fixed: invalid `CLERK_SECRET_KEY` in Vercel Production (not tied to a specific issue — a live secret misconfiguration, not a code bug)
+- #160 Bug: turnaround distance doesn't auto-fill on edit — closed as not-a-bug (the tested workout's instructions were freeform, with no `Main:` label for the parser to key off; working as designed)
+
 ---
 
 ## In progress / up next
 
-### Pre-DB Sprint — infrastructure
-Must complete before DB Sprint begins.
+### #86 — Remove Google Sheets / Apps Script dependencies
+Now unblocked (#85 shipped). Needs grooming.
 
-| # | Story | Status |
-|---|-------|--------|
-| #149 | Investigate and upgrade Clerk tier for staging + MFA | backlog |
-| #133 | Add staging environment | backlog, blocked by #149 |
-| #148 | Protect Admin page with auth | backlog |
-
----
-
-### DB Sprint (Epic #82) — next major release
-**Goal:** Replace Google Sheets with Vercel Postgres (Neon) before scaling to ~30 runners.
-
-| # | Story | Status |
-|---|-------|--------|
-| #83 | Provision Vercel Postgres (Neon) and define schema | needs grooming |
-| #84 | Seed DB from Google Sheets | needs grooming, blocked by #83 |
-| #85 | Replace Apps Script endpoints with DB queries | needs grooming, blocked by #84 |
-| #86 | Remove Google Sheets / Apps Script dependencies | needs grooming, blocked by #85 |
-
-See [DB Migration Plan](DB-Migration-Plan) for full strategy.
+### #159 — Redirect foulox.me apex to tigerwolves.foulox.me
+Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` currently serves GoDaddy's default parking page — confirmed safe to overwrite, just needs the DNS + Vercel domain config work.
 
 ---
 

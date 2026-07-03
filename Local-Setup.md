@@ -8,8 +8,9 @@ How to get TigerWolves running on your machine.
 
 - Node.js 18+
 - A GitHub account with access to `foulox/tigerwolves`
-- Access to the TigerWolves Google Sheet (ask Lou)
+- A Neon Postgres connection string (ask Lou for the dev `DATABASE_URL`, or provision your own free Neon project and run `scripts/migrate.sql` + `scripts/seed.ts`)
 - A Clerk account (or use the existing dev instance keys — ask Lou)
+- Access to the TigerWolves Google Sheet is no longer required for local dev as of the #85 DB migration (2026-07-03) — only relevant if working on the legacy Apps Script path pending removal in #86
 
 ---
 
@@ -28,17 +29,19 @@ npm install
 Create `.env.local` in the project root:
 
 ```bash
-# Apps Script endpoint (get from Lou — points to the dev/prod sheet)
+# Neon Postgres connection string (get from Lou, or provision your own free Neon project)
+DATABASE_URL=postgresql://...
+
+# Legacy — SHEETS_URL is only needed if working on the Apps Script path pending removal in #86;
+# no longer required for the app's normal read/write path since the #85 DB migration
 SHEETS_URL=https://script.google.com/macros/s/.../exec
 
 # Clerk (dev instance keys — get from Lou or create your own at clerk.com)
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 ```
 
-> **Note:** `SHEETS_URL` points to the live Apps Script deployment. There is currently no separate dev sheet — reads are safe, but be careful with write operations locally.
+> **Note:** `NEXT_PUBLIC_CLERK_SIGN_IN_URL`/`SIGN_UP_URL` are **not** needed — `signInUrl` is hardcoded in `proxy.ts` (see [ADR-005](Architecture-Decisions#adr-005--clerk-signinurl-belongs-in-proxyts-not-env-vars-2026-07-03)). `DATABASE_URL` is required — `lib/db.ts` throws at import time if it's missing.
 
 ---
 
@@ -68,9 +71,13 @@ E2E tests require a running local server (`npm run dev`) and test against it. Se
 
 ---
 
-## Updating the Apps Script
+## Updating the database schema
 
-The Apps Script source lives in `scripts/apps-script.gs`. To deploy a change:
+Schema lives in `scripts/migrate.sql`. Run it against your Neon branch after any change, then re-run `scripts/seed.ts` if you need fresh data.
+
+## Updating the Apps Script (legacy, pending removal in #86)
+
+The Apps Script source lives in `scripts/apps-script.gs`. It's no longer called by the live app — only relevant if you're actively working on #86. To deploy a change:
 
 1. Edit `scripts/apps-script.gs` locally
 2. Open the Apps Script editor at [script.google.com](https://script.google.com), find the TigerWolves project

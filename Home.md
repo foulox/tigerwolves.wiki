@@ -1,6 +1,6 @@
 # TigerWolves Wiki
 
-Documentation for the TigerWolves run club app — live at [tigerwolves.vercel.app](https://tigerwolves.vercel.app).
+Documentation for the TigerWolves run club app — live at [tigerwolves.foulox.me](https://tigerwolves.foulox.me) (custom domain, since the 2026-07-03 Clerk production cutover; `tigerwolves.vercel.app` still works as a fallback alias).
 
 ---
 
