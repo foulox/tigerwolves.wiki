@@ -59,7 +59,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 ## Planned
 
 ### Release 2 — Runner Invite (Epic #101)
-**Goal:** Give runners three killer features — see upcoming runs in training context, react to workouts they love, download routes/workouts to Garmin. Get TigerWolves regulars using the app and collect structured feedback.
+**Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)
 
 | # | Story |
 |---|-------|
@@ -69,13 +69,13 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 | #106 | Runner onboarding tour |
 | #107 | Schedule training window context (NYC Marathon countdown) |
 | #132 | Runners can react to workouts they like |
-| #122 | Garmin watch downloads for routes and workouts — full vision written up for a research spike, see issue |
+| ~~#122~~ | ~~Garmin watch downloads~~ — **closed 2026-07-04, split into #166/#167, both closed, no app code needed for either.** See planning note below. |
 | #162 | Capture submitter identity on in-app feedback issues — likely simplifies once #165 exists |
 | #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL |
 
 **Planning note (2026-07-04):** Lou is rethinking this release with a customer-obsessed lens rather than working the backlog top-down — see the [planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695).
 
-**Garmin (#122):** Lou's case is a validated pain point, not a guess — some runners already spend real manual time entering TigerWolves workouts (rest/hard-pace cues) or routes (turn-by-turn) into Garmin by hand; the app doing it for them is the same "easier than the spreadsheet" dynamic that drove the original app's adoption. #122 turned out to be at least two, maybe three distinct capabilities — structured workout only (TigerWolves), route only (most other NBR runs), and both combined (Lou's own marathon long runs, with pace changes tied to distance markers along a specific course) — full vision and open research questions are written up on the issue for a dedicated research spike.
+**Garmin (#122, closed) — resolved without building anything:** split into #166 (routes) and #167 (structured workouts), both closed 2026-07-04 after a real research spike. Routes: Strava's existing Garmin course sync already does this end-to-end (confirmed on a real device) — each runner opts in individually, zero app code. Structured workouts: no viable automated push exists without a Garmin Developer Program approval (closed to new applicants, business-only when open); every workaround (FIT file + USB, Connect IQ custom app, reverse-engineered API requiring the runner's raw password) was tested and rejected for concrete reasons — see #122's comment history for the full trail. Release Goal above updated to drop Garmin as a planned feature.
 
 **Usage analytics (#151):** refined 2026-07-04 — Lou's actual priority is named events for **library cleanup** (editing, combining/regrouping into families, turnaround setup), **scheduling runs**, and **posting runs** (Heylo copy) — not a vague "key actions" bucket. None of this is automatic: PostHog only gives page views + session replay for free; every specific action needs an explicit `posthog.capture()` call added at the point in the code where it happens (`app/actions.ts` server actions for most of these, but "posting" is client-side only in `PlanClient.tsx` since there's no server round-trip for the copy button). #151's AC now names the exact events and includes building a small `lib/analytics.ts` helper so future stories have an obvious place to add tracking. A mandatory "Analytics" section for the story template (mirroring Testing/Performance impact) is planned as a *follow-up* once that helper exists — not before, since there'd be no mechanism yet to point stories at. (An earlier incident — not being able to tell if Luis used a shared Heylo link or navigated directly — motivated entry-point tracking in an earlier pass; Lou confirmed 2026-07-04 that's a minor nice-to-have, not a driver of this story.) Sentry (error tracking) is unaffected by this refinement.
 
@@ -132,4 +132,4 @@ Runs 2–5 are building toward a participant declaring a race goal and the app f
 Key features expected to drive fast participant growth (once DB is solid):
 - Multi-week schedule view
 - React to / vote on upcoming workouts (#132)
-- Download workouts to Garmin watch (#122)
+- ~~Download workouts to Garmin watch (#122)~~ — resolved 2026-07-04 without app code (Strava course sync for routes; workout push blocked on Garmin's Developer Program)
