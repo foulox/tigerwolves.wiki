@@ -29,7 +29,7 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 - #133 Add staging environment — closed
 - #148 Protect Admin page with auth — closed (PR #150)
 
-### DB Sprint (Epic #82) ✓ (2026-07-03)
+### DB Sprint (Epic #82) ✓ (2026-07-04 — epic closed)
 **Goal:** Replace Google Sheets with Neon Postgres before scaling to ~30 runners.
 
 | # | Story | Status |
@@ -37,6 +37,7 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 | #83 | Provision Neon Postgres and define schema | done |
 | #84 | Seed DB from Google Sheets | done |
 | #85 | Replace Apps Script endpoints with DB queries | done — merged as PR #155, six real bugs found and fixed via `/review` (fake DB transaction, broken cache invalidation, lost error handling, duplicated auth checks, dead code) |
+| #86 | Remove Google Sheets / Apps Script dependencies | done — merged as PR #164; `lib/sheets.ts` shim and `scripts/apps-script.gs` deleted, `fetchData` now lives in `lib/db.ts`, `SHEETS_URL` removed from all Vercel envs and the Apps Script deployment archived. `/review` caught `scripts/seed.ts` (kept as historical migration record) still hard-requiring the now-removed `SHEETS_URL` — fixed same session with a clear "retired, do not run" error instead of a confusing crash |
 
 Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as originally planned — see [DB Migration Plan](DB-Migration-Plan) for the corrected strategy.
 
@@ -49,9 +50,6 @@ Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as
 ---
 
 ## In progress / up next
-
-### #86 — Remove Google Sheets / Apps Script dependencies
-Now unblocked (#85 shipped). Needs grooming.
 
 ### #159 — Redirect foulox.me apex to tigerwolves.foulox.me
 Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` currently serves GoDaddy's default parking page — confirmed safe to overwrite, just needs the DNS + Vercel domain config work.
