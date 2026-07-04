@@ -63,20 +63,23 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 | # | Story |
 |---|-------|
+| #165 | Runner access request + approval flow (added 2026-07-04 — **most foundational story in this release**, see below) |
+| #151 | Usage analytics + error tracking — feature adoption, friction, runner joins, entry-point tracking, PostHog + Sentry |
 | #105 | Smart in-app feedback (Claude-powered) |
 | #106 | Runner onboarding tour |
 | #107 | Schedule training window context (NYC Marathon countdown) |
 | #132 | Runners can react to workouts they like |
-| #122 | Garmin watch downloads for routes and workouts |
-| #162 | Capture submitter identity on in-app feedback issues (moved in 2026-07-04 — needed for feedback/reaction attribution) |
-| #159 | Redirect foulox.me apex to tigerwolves.foulox.me (moved in 2026-07-04 — friendlier invite URL) |
-| #151 | Usage analytics + error tracking — feature adoption, friction, runner joins, entry-point tracking, PostHog + Sentry (moved in 2026-07-04; recommended to build **first** in this release — foundation the other stories benefit from) |
+| #122 | Garmin watch downloads for routes and workouts — full vision written up for a research spike, see issue |
+| #162 | Capture submitter identity on in-app feedback issues — likely simplifies once #165 exists |
+| #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL |
 
-**Planning note (2026-07-04):** Lou is rethinking this release with a customer-obsessed lens rather than working the backlog top-down — see the [planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). Lou's case for #122 (Garmin): it's a validated pain point, not a guess — some runners already spend real manual time entering TigerWolves workouts (rest/hard-pace cues) or routes (turn-by-turn) into Garmin by hand; the app doing it for them is the same "easier than the spreadsheet" dynamic that drove the original app's adoption.
+**Planning note (2026-07-04):** Lou is rethinking this release with a customer-obsessed lens rather than working the backlog top-down — see the [planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695).
 
-#151 was expanded 2026-07-04 after two concrete incidents: (1) it took real effort to figure out whether Luis opened the app via the emailed Heylo link or navigated directly — no way to answer that today; (2) no centralized place to see when something breaks for a runner. Scope now includes entry-point tracking (`?src=` params + referrer) and Sentry error tracking alongside PostHog for product analytics (chosen over Vercel Analytics/Plausible specifically for session replay — would have resolved the Luis incident directly). #151 is recommended to ship first in this release since #122/#132/#105 all benefit from usage/error visibility being in place.
+**Garmin (#122):** Lou's case is a validated pain point, not a guess — some runners already spend real manual time entering TigerWolves workouts (rest/hard-pace cues) or routes (turn-by-turn) into Garmin by hand; the app doing it for them is the same "easier than the spreadsheet" dynamic that drove the original app's adoption. #122 turned out to be at least two, maybe three distinct capabilities — structured workout only (TigerWolves), route only (most other NBR runs), and both combined (Lou's own marathon long runs, with pace changes tied to distance markers along a specific course) — full vision and open research questions are written up on the issue for a dedicated research spike.
 
-Still open: scope Garmin's actual integration path (structured workout file/API vs. manual file import — affects effort a lot) and decide the lightweight identity primitive #132/#105/#162 need, since this release explicitly excludes runner accounts/login.
+**Usage analytics (#151):** expanded after two concrete incidents: (1) it took real effort to figure out whether Luis opened the app via the emailed Heylo link or navigated directly — no way to answer that today; (2) no centralized place to see when something breaks for a runner. Scope now includes entry-point tracking (`?src=` params + referrer) and Sentry error tracking alongside PostHog for product analytics (chosen over Vercel Analytics/Plausible specifically for session replay — would have resolved the Luis incident directly).
+
+**Access control (#165) — new, supersedes the old "no accounts" scope note:** NBR's existing practice only shares route/workout detail with team members who've signed a waiver (enforced today via Heylo access) — this is a real privacy/liability requirement, not a nice-to-have. Checked the live app: the Garmin-relevant `mapLink`/route data is already correctly leader-only (only rendered in the leader-gated Plan tab); Lou confirmed the public Library has no live exposure today since it only contains TigerWolves' non-route workouts. But this becomes a real problem once this release's multi-run expansion (Release 3) adds other runs' actual routes to the Library — #165 needs to land before or alongside that work. #165 is now the most foundational story here: #122's route-download cases, #132's reactions, and #105/#162's feedback attribution can all build on whatever identity model comes out of it rather than each inventing their own. The public Schedule stays fully open with zero friction regardless — this is only about the detail layer beneath it.
 
 ---
 
@@ -91,6 +94,8 @@ Still open: scope Garmin's actual integration path (structured workout file/API 
 | #110 | Per-event location, route, and bag drop override |
 | #111 | Leader rotation schedule |
 | #87 | Configurable run leader roster per run |
+
+**Privacy dependency (noted 2026-07-04):** once other NBR runs' actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see Release 2's #165). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
 
 ---
 
