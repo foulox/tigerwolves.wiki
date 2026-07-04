@@ -58,15 +58,20 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 ## Planned
 
-### Release 2 — Participant Invite (Epic #101)
-**Goal:** Get TigerWolves regulars using the app and collect structured feedback.
+### Release 2 — Runner Invite (Epic #101)
+**Goal:** Give runners three killer features — see upcoming runs in training context, react to workouts they love, download routes/workouts to Garmin. Get TigerWolves regulars using the app and collect structured feedback.
 
 | # | Story |
 |---|-------|
 | #105 | Smart in-app feedback (Claude-powered) |
-| #106 | Participant onboarding tour |
+| #106 | Runner onboarding tour |
 | #107 | Schedule training window context (NYC Marathon countdown) |
-| #132 | Participants can react to workouts they like |
+| #132 | Runners can react to workouts they like |
+| #122 | Garmin watch downloads for routes and workouts |
+| #162 | Capture submitter identity on in-app feedback issues (moved in 2026-07-04 — needed for feedback/reaction attribution) |
+| #159 | Redirect foulox.me apex to tigerwolves.foulox.me (moved in 2026-07-04 — friendlier invite URL) |
+
+**Planning note (2026-07-04):** Lou is rethinking this release with a customer-obsessed lens rather than working the backlog top-down — see the [planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). Open strategic question: is #122 (Garmin) really the right lever for weekly engagement, or should usage analytics (#151, currently un-scoped to any release) ship first to see actual behavior before betting engineering time on a specific growth feature? Also unresolved: Release 2 explicitly excludes runner accounts/login, but #132 (reactions) and #105/#162 (feedback attribution) both need *some* identity primitive to attribute actions to a person — worth deciding what that lightweight identity mechanism is before building either.
 
 ---
 
