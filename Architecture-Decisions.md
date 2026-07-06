@@ -78,3 +78,21 @@
 - `<ClerkProvider>` in `app/layout.tsx` needs no `signInUrl` prop at all — nothing in the codebase uses `useClerk`/`redirectToSignIn`/`<SignInButton>`, so it was never actually consuming that config
 - `/sign-in` is a fixed, unchanging app route — there's no reason for it to vary by environment, so it doesn't need to be an env var in the first place
 - **Separately found in the same investigation:** an invalid `CLERK_SECRET_KEY` in Vercel Production was also blocking sign-in completion — a live secret misconfiguration, unrelated to this architectural fix. Worth remembering these can compound: fixing the redirect bug alone wasn't sufficient to restore working sign-in.
+
+---
+
+## ADR-006 — Release 2 narrowed to a lightweight v1 before the full access model (2026-07-05)
+
+**Context:** Losing Garmin as a concrete weekly-engagement hook (#122, resolved 2026-07-04 without app code) led Lou to question the core premise of Release 2 — is there even a point to letting participants/runners join the app, given real usage today is roughly one leader per week on their rotation turn? This was raised as an open strategic question at the end of the 2026-07-04 session, gating further grooming of #105/#106/#107/#132/#159/#162.
+
+**Decision:** Rather than resolving the question by building #165's full runner-access-request-and-approval model first, ship a lightweight v1 instead: tell TigerWolves regulars the app exists for seeing upcoming runs, collect feedback in-app, and watch actual usage before investing further. The v1 is three stories:
+- #151 — usage analytics (PostHog, anonymous unique-visitor counts only) + error tracking (Sentry)
+- #106 — runner-first onboarding tour so participants know what the app is for
+- #162 — lightweight, optional name/email capture on feedback submissions (not a login, not an account)
+
+#165 (full access-request/approval flow, gating route/workout detail behind leader-approved membership) is **deferred, not abandoned** — it remains the right answer for the real privacy/liability requirement it addresses (NBR's waiver-gated route sharing), but that need only bites once Release 3 adds other runs' actual routes to the shared Library. There's no reason to build it before then just to unblock a release-scope debate. #105, #107, #132, and #159 are paused (not being groomed further) until the v1 ships and Lou has real usage signal to decide whether to keep pushing on runner-facing features at all.
+
+**Consequences:**
+- #151 and #162 are deliberately decoupled — no `posthog.identify()`, no linking a feedback submitter's name/email into analytics. Anonymous usage counts stay anonymous even after #162 ships; a real name only ever surfaces as a one-off attribution line on that specific GitHub issue.
+- The "is Runner Invite the right release" question isn't answered yet — it's deferred to real data. Once #151/#106/#162 have been live long enough to show actual participant usage, that data (not more debate) should settle whether to keep building toward #165, #105, #107, #132, #159, or reshape the release.
+- Release 3's dependency on #165 (noted in that release's section above) still holds — #165 must ship before other runs' real routes reach the shared Library, regardless of how the Release 2 question resolves.

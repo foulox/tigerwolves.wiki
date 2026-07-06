@@ -63,17 +63,17 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 | # | Story |
 |---|-------|
-| #165 | Runner access request + approval flow (added 2026-07-04 — **most foundational story in this release**, see below) |
-| #151 | Usage analytics + error tracking — named events for library cleanup/scheduling/posting, runner joins, PostHog + Sentry |
-| #105 | Smart in-app feedback (Claude-powered) |
-| #106 | Runner onboarding tour |
-| #107 | Schedule training window context (NYC Marathon countdown) |
-| #132 | Runners can react to workouts they like |
-| ~~#122~~ | ~~Garmin watch downloads~~ — **closed 2026-07-04, split into #166/#167, both closed, no app code needed for either.** See planning note below. |
-| #162 | Capture submitter identity on in-app feedback issues — likely simplifies once #165 exists |
-| #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL |
+| #151 | Usage analytics + error tracking — **active v1, implementation plan added 2026-07-05.** Anonymous unique-visitor count + named event tracking (PostHog) and error tracking (Sentry). Deliberately no `posthog.identify()` — stays anonymous even after #162 ships. |
+| #106 | Runner onboarding tour — **active v1.** Already fully groomed with an implementation plan from an earlier session; confirmed 2026-07-05 it matches the goal as-is. |
+| #162 | Capture submitter identity on in-app feedback issues — **active v1, implementation plan added 2026-07-05.** Simplified: Clerk identity for signed-in leaders, optional Name/Email fields on the form for anonymous visitors. No accounts, no approval flow, no link to #151. |
+| #165 | Runner access request + approval flow — **deferred, not abandoned.** See planning resolution below. |
+| #105 | Smart in-app feedback (Claude-powered) — paused, not being groomed further right now |
+| #107 | Schedule training window context (NYC Marathon countdown) — paused, not being groomed further right now |
+| #132 | Runners can react to workouts they like — paused, not being groomed further right now |
+| ~~#122~~ | ~~Garmin watch downloads~~ — **closed 2026-07-04, split into #166/#167, both closed, no app code needed for either.** |
+| #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL, paused with the rest of the backlog above |
 
-**Planning note (2026-07-04):** Lou is rethinking this release with a customer-obsessed lens rather than working the backlog top-down — see the [planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695).
+**Planning note (2026-07-04) — resolved 2026-07-05:** Lou was rethinking this release with a customer-obsessed lens after Garmin dropped out as a weekly-engagement hook, questioning whether "Runner Invite" was even the right release to pursue — see the [original planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). **Resolution:** rather than building the full #165 access/approval model first, Lou is shipping a lightweight v1 — tell participants the app exists for seeing upcoming runs, collect feedback in-app, and watch actual usage (#151) before investing further. #165's heavier access-control model is deferred until there's real signal that it's needed, not shelved indefinitely. See [ADR-006](Architecture-Decisions#adr-006-release-2-narrowed-to-a-lightweight-v1-before-the-full-access-model-2026-07-05) for the full reasoning.
 
 **Garmin (#122, closed) — resolved without building anything:** split into #166 (routes) and #167 (structured workouts), both closed 2026-07-04 after a real research spike. Routes: Strava's existing Garmin course sync already does this end-to-end (confirmed on a real device) — each runner opts in individually, zero app code. Structured workouts: no viable automated push exists without a Garmin Developer Program approval (closed to new applicants, business-only when open); every workaround (FIT file + USB, Connect IQ custom app, reverse-engineered API requiring the runner's raw password) was tested and rejected for concrete reasons — see #122's comment history for the full trail. Release Goal above updated to drop Garmin as a planned feature.
 
