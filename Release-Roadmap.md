@@ -63,9 +63,10 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 | # | Story |
 |---|-------|
-| #151 | Usage analytics + error tracking — **active v1, implementation plan added 2026-07-05.** Anonymous unique-visitor count + named event tracking (PostHog) and error tracking (Sentry). Deliberately no `posthog.identify()` — stays anonymous even after #162 ships. |
-| #106 | Runner onboarding tour — **active v1.** Already fully groomed with an implementation plan from an earlier session; confirmed 2026-07-05 it matches the goal as-is. |
-| #162 | Capture submitter identity on in-app feedback issues — **active v1, implementation plan added 2026-07-05.** Simplified: Clerk identity for signed-in leaders, optional Name/Email fields on the form for anonymous visitors. No accounts, no approval flow, no link to #151. |
+| #151 | Usage analytics + error tracking — **active v1, shipped 2026-07-06 (PR #168).** Anonymous unique-visitor count + named event tracking (PostHog) and error tracking (Sentry). Deliberately no `posthog.identify()` — stays anonymous even after #162 ships. |
+| #162 | Capture submitter identity on in-app feedback issues — **active v1, next up, implementation plan added 2026-07-05.** Simplified: Clerk identity for signed-in leaders, optional Name/Email fields on the form for anonymous visitors. No accounts, no approval flow, no link to #151. |
+| #170 | Expand workout details from Schedule tab, with leader edit access — **active v1, added 2026-07-06.** Ships after #162, before #106 — the bare Schedule listing (leader/type/name only) isn't enough on its own for participants; #106's onboarding tour needs this in place first to have something worth pointing people at. Filed from an in-app feedback submission; open questions on route/map data scope (overlaps #165) and the leader edit entry point still need grooming. |
+| #106 | Runner onboarding tour — **active v1, ships last.** Already fully groomed with an implementation plan from an earlier session; confirmed 2026-07-05 it matches the goal as-is. |
 | #165 | Runner access request + approval flow — **deferred, not abandoned.** See planning resolution below. |
 | #105 | Smart in-app feedback (Claude-powered) — paused, not being groomed further right now |
 | #107 | Schedule training window context (NYC Marathon countdown) — paused, not being groomed further right now |
