@@ -65,12 +65,12 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 |---|-------|
 | #151 | Usage analytics + error tracking — **active v1, shipped 2026-07-06 (PR #168).** Anonymous unique-visitor count + named event tracking (PostHog) and error tracking (Sentry). Deliberately no `posthog.identify()` — stays anonymous even after #162 ships. |
 | #162 | Capture submitter identity on in-app feedback issues — **active v1, shipped 2026-07-07 (PR #173).** Clerk identity for signed-in leaders, optional Name/Email fields on the form for anonymous visitors. No accounts, no approval flow, no link to #151. Along the way, found and fixed #179 (feedback issues were never linked to the Running Apps project board — PR #180, merged 2026-07-07). |
-| #170 | Expand workout details from Schedule tab, with leader edit access — **active v1, next up.** Ships after #162, before #106 — the bare Schedule listing (leader/type/name only) isn't enough on its own for participants; #106's onboarding tour needs this in place first to have something worth pointing people at. Scope resolved 2026-07-06 (full workout detail except route/map; single visible Edit link on every Schedule card, relies on existing Clerk auth redirect) and implementation plan added — ready for `ready-to-build`. |
+| #170 | Expand workout details from Schedule tab, with leader edit access — **active v1, next up.** Ships after #162, before #132 — the bare Schedule listing isn't enough on its own; participants need something worth reacting to before reactions make sense. Scope resolved 2026-07-06 (full workout detail except route/map; single visible Edit link on every Schedule card, relies on existing Clerk auth redirect) and implementation plan added — ready for `ready-to-build`. |
+| #132 | Runners can react to workouts they like — **active v1, ships after #170.** Moved from paused into active sequence 2026-07-10 — reactions need the expanded detail view (#170) to be in place first. Ships before #106 (onboarding tour). |
 | #106 | Runner onboarding tour — **active v1, ships last.** Already fully groomed with an implementation plan from an earlier session; confirmed 2026-07-05 it matches the goal as-is. |
 | #165 | Runner access request + approval flow — **deferred, not abandoned.** See planning resolution below. |
 | #105 | Smart in-app feedback (Claude-powered) — paused, not being groomed further right now |
 | #107 | Schedule training window context (NYC Marathon countdown) — paused, not being groomed further right now |
-| #132 | Runners can react to workouts they like — paused, not being groomed further right now |
 | ~~#122~~ | ~~Garmin watch downloads~~ — **closed 2026-07-04, split into #166/#167, both closed, no app code needed for either.** |
 | #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL, paused with the rest of the backlog above |
 
