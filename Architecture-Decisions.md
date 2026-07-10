@@ -96,3 +96,35 @@
 - #151 and #162 are deliberately decoupled — no `posthog.identify()`, no linking a feedback submitter's name/email into analytics. Anonymous usage counts stay anonymous even after #162 ships; a real name only ever surfaces as a one-off attribution line on that specific GitHub issue.
 - The "is Runner Invite the right release" question isn't answered yet — it's deferred to real data. Once #151/#106/#162 have been live long enough to show actual participant usage, that data (not more debate) should settle whether to keep building toward #165, #105, #107, #132, #159, or reshape the release.
 - Release 3's dependency on #165 (noted in that release's section above) still holds — #165 must ship before other runs' real routes reach the shared Library, regardless of how the Release 2 question resolves.
+
+---
+
+## ADR-007 — `selected_variations TEXT[]` for schedule variation storage (2026-07-10)
+
+**Context:** The `schedule` table stored only `workout_name TEXT` when a leader set the weekly plan. The chosen variation was discarded at save time. This meant any downstream view (e.g. Schedule detail expansion, #170) had to guess which variation was scheduled — by convention `.find()` on name, returning the base/Standard row regardless of what the leader actually picked. For two-selection cases (Standard + Longer), participants had no way to know two options existed.
+
+Two schema approaches were considered:
+- Numbered columns: `workout_variation TEXT`, `workout_variation_2 TEXT` — simple but bakes a cap (2) into the schema; requires a second migration if the UI ever allows 3 selections
+- Array: `selected_variations TEXT[] NOT NULL DEFAULT '{""}'` — naturally expresses "zero or more chosen variations from this workout family"; no cap; maps directly to `sorted.map(w => w.variation)` in `handleSetPlan`
+
+**Decision:** Use `selected_variations TEXT[]`. Encoding: `['']` = standalone or base-only (empty string is the base row's `variation` field), `['', 'Longer — 6×4min @ LT']` = Standard + Longer both selected. The UI already enforces at most 2 selections from the same family (`handleSelect` in `PlanClient.tsx`) so the array won't grow unboundedly in practice, but the schema doesn't need to care.
+
+**Consequences:**
+- `ScheduleEntry` type gains `selectedVariations: string[]`; `fetchSchedule`, `dbSetScheduleWorkout`, `setPlanWorkout`, and `handleSetPlan` all updated in #201 (PR #202)
+- Existing rows default to `['']` via `DEFAULT '{""}' ` on the migration — safe; no backfill needed
+- #170 (Schedule detail expansion) can now do an exact lookup: `workouts.find(w => w.name === entry.workoutName && w.selectedVariations.includes(w.variation))`, and can show a two-panel split when `selectedVariations.length === 2`
+- If the UI ever allows 3+ selections, the schema handles it without migration
+
+---
+
+## ADR-008 — "Plan week →" as the schedule card action label (2026-07-10)
+
+**Context:** #170 (Schedule detail expansion) adds two distinct interactions to each Schedule card: (1) tap the card body to expand inline workout detail, and (2) a button to navigate to the weekly planner for that specific week. The existing codebase uses "Edit" as a label in two different places with different destinations — `WorkoutDetail` in `PlanClient.tsx` uses "Edit" to go to `/library/edit` (the workout definition editor), while the new Schedule card button goes to `/plan?week={i}` (the weekly planner).
+
+**Decision:** Label the Schedule card's planner navigation button **"Plan week →"**, not "Edit". Shown to all users (signed-in and signed-out) since there's no reliable way to detect leaders before auth. Signed-out users hit the Clerk redirect and return to the right week after authenticating.
+
+**Consequences:**
+- Removes ambiguity between two "Edit" destinations at a glance
+- The label communicates the action (plan this week's run) rather than a generic CRUD operation
+- `WorkoutDetail` inside `PlanClient.tsx` retains its own "Edit" label to `/library/edit` — the two are now visually and semantically distinct
+
