@@ -4,12 +4,28 @@ Current sprint state and upcoming release intentions for TigerWolves.
 
 ---
 
-## Shipped
+<!-- App roadmap cards — parsed by /roadmap page. Use [live], [upcoming], or [vision] prefix on each ## heading. -->
 
-### Auth Sprint ✓ (2026-06-15)
+## [live] Now — TigerWolves Participants
+You can see the upcoming schedule, browse the full workout library, and react to workouts you love.
+
+## [upcoming] Next — A Second NBR Run
+Bring the app to a second NBR run, with its own name, meeting spot, and leaders.
+
+## [upcoming] Growing — More Runs, More Context
+As more runs join, help runners who do more than one see how their week fits together.
+
+## [vision] Horizon
+Longer term: more running clubs, training-aware plans, and coach-athlete tools.
+
+---
+
+### Shipped
+
+#### Auth Sprint ✓ (2026-06-15)
 Clerk authentication, leader-only Plan tab, protected write actions.
 
-### Run Leaders UX Sprint ✓ (2026-06-20)
+#### Run Leaders UX Sprint ✓ (2026-06-20)
 - Remove Matthew from run leaders (#67)
 - Extract postBuilder + Vitest unit tests (#121)
 - Select up to two variations in plan picker (#53)
@@ -19,17 +35,17 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 - Override workout type on Plan page (#13)
 - Edit existing workout or variation (#70)
 
-### Test Coverage + Wiki ✓ (2026-06-28)
+#### Test Coverage + Wiki ✓ (2026-06-28)
 - Strengthen postBuilder fallback assertion + scope vitest to `__tests__/` only (PR #145)
 - Add placeholder test + distinct instructions in fallback test (PR #147)
 - GitHub Wiki fully built — 8 pages covering both leader and developer personas (#138)
 
-### Pre-DB Sprint — infrastructure ✓ (2026-06-30)
+#### Pre-DB Sprint — infrastructure ✓ (2026-06-30)
 - #149 Investigate and upgrade Clerk tier for staging + MFA — closed
 - #133 Add staging environment — closed
 - #148 Protect Admin page with auth — closed (PR #150)
 
-### DB Sprint (Epic #82) ✓ (2026-07-04 — epic closed)
+#### DB Sprint (Epic #82) ✓ (2026-07-04 — epic closed)
 **Goal:** Replace Google Sheets with Neon Postgres before scaling to ~30 runners.
 
 | # | Story | Status |
@@ -41,7 +57,7 @@ Clerk authentication, leader-only Plan tab, protected write actions.
 
 Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as originally planned — see [DB Migration Plan](DB-Migration-Plan) for the corrected strategy.
 
-### Clerk Production Cutover ✓ (2026-07-03)
+#### Clerk Production Cutover ✓ (2026-07-03)
 - #130 Provision Clerk production instance and migrate leaders — closed, all 6 leaders invited
 - #157 Bug: sign-in loop, `auth.protect()` fell back to Clerk's Account Portal — closed (PR #158)
 - Separately found and fixed: invalid `CLERK_SECRET_KEY` in Vercel Production (not tied to a specific issue — a live secret misconfiguration, not a code bug)
@@ -49,16 +65,16 @@ Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as
 
 ---
 
-## In progress / up next
+### In progress / up next
 
-### #159 — Redirect foulox.me apex to tigerwolves.foulox.me
+#### #159 — Redirect foulox.me apex to tigerwolves.foulox.me
 Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` currently serves GoDaddy's default parking page — confirmed safe to overwrite, just needs the DNS + Vercel domain config work.
 
 ---
 
-## Planned
+### Planned
 
-### Release 2 — Runner Invite (Epic #101)
+#### Release 2 — Runner Invite (Epic #101)
 **Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)
 
 | # | Story |
@@ -85,7 +101,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 ---
 
-### Release 3 — Run Series Foundation (Epic #102)
+#### Release 3 — Run Series Foundation (Epic #102)
 **Goal:** Everything hardcoded to TigerWolves becomes per-run-series config.
 **Depends on:** DB Sprint.
 
@@ -101,7 +117,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 ---
 
-### Release 4 — Second Run Onboarding (Epic #103)
+#### Release 4 — Second Run Onboarding (Epic #103)
 **Goal:** Onboard MMER (target). Library governance. Run leader pitch tour.
 **Depends on:** Release 3.
 
@@ -114,7 +130,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 ---
 
-### Release 5 — Training Context (Epic #104)
+#### Release 5 — Training Context (Epic #104)
 **Goal:** Participant declares a race goal; workouts shown in training phase context. First trainer_v1 intersection.
 **Depends on:** Release 2 (feedback informs this).
 
@@ -127,7 +143,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 
 ---
 
-## Northstar vision
+### Northstar vision
 
 Runs 2–5 are building toward a participant declaring a race goal and the app framing community runs in terms of their training build (Base / Build / Peak / Taper). Full trainer_v1 intersection is Release 5+.
 
