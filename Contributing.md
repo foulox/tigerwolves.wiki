@@ -29,6 +29,8 @@ Format: `story/` + issue number + short kebab-case description.
 
 ## Labels
 
+Issues are tracked in **@foulox's Running Apps** GitHub Project (shared with trainer_v1).
+
 | Label | Meaning |
 |-------|---------|
 | `epic` | A release-level container for stories |
@@ -37,8 +39,27 @@ Format: `story/` + issue number + short kebab-case description.
 | `backlog` | Filed, not yet groomed |
 | `up-next` | Groomed and prioritized, awaiting Lou's review |
 | `ready-to-build` | Lou has approved — build can start |
+| `run-ux` | Feature-area tag: run-facing UX |
+| `library` | Feature-area tag: Workout Library |
+| `multi-run` | Feature-area tag: work toward supporting other NBR run groups |
 
 **Label lifecycle:** `backlog` → `up-next` → `ready-to-build`
+
+---
+
+## Epic tracking
+
+Epics track their stories via GitHub's native **sub-issues** (parent/child linking), not markdown checklists — checklists can't show real progress and silently drift from actual state.
+
+Link a story to its epic:
+```bash
+gh api repos/foulox/tigerwolves/issues/{epic}/sub_issues -F sub_issue_id={story's numeric id}
+```
+Note: this needs the issue's internal `id`, not its `number` — look it up via `gh issue view {number} --json id`.
+
+When a story closes, check whether it was the last open sub-issue on its epic — if so, close the epic too. Don't assume this happens automatically.
+
+New releases get a matching GitHub milestone at creation, not retrofitted later — lets the Project board's milestone filter work for browsing by release from day one.
 
 ---
 

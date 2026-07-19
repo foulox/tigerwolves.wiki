@@ -20,6 +20,8 @@ If you're a developer joining the project, read this page top to bottom first �
 | Unit tests | Vitest (`npm run test:unit`) |
 | E2E tests | Playwright (`npm run test:e2e`) |
 
+> PostHog's env vars are `NEXT_PUBLIC_NEXT_PUBLIC_POSTHOG_POSTHOG_PROJECT_TOKEN` / `..._HOST` — the doubled prefix happens because the Vercel Marketplace integration's own variable names already started with `NEXT_PUBLIC_POSTHOG_` before a custom prefix was applied on top. Cosmetic only, not worth fixing.
+
 ---
 
 ## Notable feature libraries
@@ -87,7 +89,9 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 - **Visitors** — read-only access to Schedule, Library, Races. No sign-in required.
 - **Leaders** — sign in via `/sign-in` (custom in-app page, not Clerk's Account Portal — see ADR-005). Plan tab appears after sign-in.
-- Server components call `auth()` from `@clerk/nextjs/server`, pass `isLeader={!!userId}` down as props.
+- `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/library`, `/races`, `/sign-in(.*)`, `/sign-up(.*)`.
+- Server components call `auth()` from `@clerk/nextjs/server`, pass `isLeader={!!userId}` down as props. Client components read reactive auth state via `useAuth()` (e.g. `BottomNav` shows/hides the Plan tab).
+- `HeaderAuth` (Schedule page) shows a "Sign in" link for visitors, `<UserButton />` for leaders. `LeaderBadge` (also a `UserButton`) appears top-right on Library and Races when signed in.
 - All write actions in `app/actions.ts` go through a shared `requireAuth()` helper that throws `Unauthorized` if no `userId`.
 - Clerk keys in `.env.local` (not committed) and Vercel environment variables.
 
@@ -145,8 +149,9 @@ The schedule suggests a workout type by week-of-month:
 `buildPost` in `lib/postBuilder.ts` assembles the post from a `ScheduleEntry` and one or two `Workout` objects:
 
 - Location block is TigerWolves-specific (Da Bins, Kent Ave Speedway, Marsha P. Johnson) — will become per-run-series config in Release 3
-- Turnaround point: uses `turnaroundDistance` from the workout record; `computeTurnaround` parses interval instructions to auto-calculate it when not set
+- Turnaround point: uses `turnaroundDistance` from the workout record; `computeTurnaround` parses interval instructions to auto-calculate it when not set — handles `N×(Xs/Ys)`, `N×(Xmin/Ymin)`, `N sets of`, and `/`-separated formats; falls back to `[add before posting]` if the format isn't recognized
 - Two-variation posts: sorted by `progression` field, rendered as Standard/Longer sections
+- `RUN_LEADERS` constant in `lib/data.ts` is the source of truth for the leader roster — update it when the leader pool changes; there's no in-app editor for this yet (see [Leader Guide](Leader-Guide#the-schedule-schedule-tab) and [Product Roadmap](Product-Roadmap))
 
 ---
 

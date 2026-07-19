@@ -75,7 +75,15 @@ The library is the collection of all TigerWolves workouts. Anyone can browse; on
 
 ### Browsing
 
-Workouts are grouped by **Category** (Quality, Long, Easy) and then **Type** (Hills, Broken Tempo, Ladder, etc.). Use the filter chips at the top to narrow down. Each card shows the workout name, description, distance/time, and coaching notes.
+Workouts are grouped by **Category** and then **Type**. Use the filter chips at the top to narrow down. Each card shows the workout name, description, distance/time, and coaching notes.
+
+| Category | Types |
+|----------|-------|
+| **Quality** | Hills, Broken Tempo, Progression, Ladder, Superset, Straight Tempo, Threshold |
+| **Long** | Long runs |
+| **Easy** | Easy runs, Recovery (Recovery is a Type within Easy) |
+
+Schedule entries sometimes show a compound type like "Ladder or Superset" — the suggestion filter matches either Type when this happens.
 
 ### Adding a workout
 

@@ -4,6 +4,14 @@ Documentation for the TigerWolves run club app — live at [tigerwolves.foulox.m
 
 ---
 
+## Club context
+
+**Club:** North Brooklyn Runners (NBR). **TigerWolves** is the Tuesday morning quality workout run — the only run this app currently serves.
+
+NBR runs 2-3 runs most days of the week: MMER (Monday), TigerWolves (Tuesday), Mourning Doves (Wednesday), Helkatz (Thursday), and others. Each has its own name, meeting spot, route, leader pool, and Heylo post template — none of that is shared across runs today. The app's location/route details (Da Bins, Kent Ave Speedway) and Heylo template are TigerWolves-specific; expanding to other runs means making those per-run configurable, not hardcoded. See [Release Roadmap](Release-Roadmap) for that plan.
+
+---
+
 ## For Run Leaders
 
 - [How to Use the App](Leader-Guide) — planning a workout, generating the Heylo post, managing the library
