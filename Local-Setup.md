@@ -34,9 +34,12 @@ DATABASE_URL=postgresql://...
 # Clerk (dev instance keys — get from Lou or create your own at clerk.com)
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
+
+# Anthropic API key — powers AI-assisted workout metadata (app/api/workout/infer). Use your own key, not Lou's.
+ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-> **Note:** `NEXT_PUBLIC_CLERK_SIGN_IN_URL`/`SIGN_UP_URL` are **not** needed — `signInUrl` is hardcoded in `proxy.ts` (see [ADR-005](Architecture-Decisions#adr-005--clerk-signinurl-belongs-in-proxyts-not-env-vars-2026-07-03)). `DATABASE_URL` is required — `lib/db.ts` throws at import time if it's missing.
+> **Note:** `NEXT_PUBLIC_CLERK_SIGN_IN_URL`/`SIGN_UP_URL` are **not** needed — `signInUrl` is hardcoded in `proxy.ts` (see [ADR-005](Architecture-Decisions#adr-005--clerk-signinurl-belongs-in-proxyts-not-env-vars-2026-07-03)). `DATABASE_URL` is required — `lib/db.ts` throws at import time if it's missing. `ANTHROPIC_API_KEY` is only required for the "add workout" form's AI-assist button — the rest of the app works without it.
 
 ---
 
