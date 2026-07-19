@@ -16,4 +16,5 @@ Documentation for the TigerWolves run club app — live at [tigerwolves.foulox.m
 - [Contributing](Contributing) — branching, story workflow, PR checklist
 - [Architecture Decisions](Architecture-Decisions) — ADRs and key technical choices
 - [DB Migration Plan](DB-Migration-Plan) — strategy for moving from Google Sheets to Postgres
+- [PostHog Events](PostHog-Events) — what analytics events are tracked and why
 - [Release Roadmap](Release-Roadmap) — current sprint state and upcoming releases (issue-level)

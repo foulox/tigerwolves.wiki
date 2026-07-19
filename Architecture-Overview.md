@@ -2,6 +2,8 @@
 
 TigerWolves is a mobile-first Next.js web app serving the TigerWolves Tuesday run group, part of North Brooklyn Runners (NBR). The long-term goal is to expand to all NBR run groups.
 
+If you're a developer joining the project, read this page top to bottom first — it's meant to get you from zero to "I understand what's built and why" in one sitting. Then see [Local Setup](Local-Setup) to actually run it, [Contributing](Contributing) for the branching/PR workflow, and [Architecture Decisions](Architecture-Decisions) for the reasoning behind specific non-obvious choices (each referenced inline below as ADR-00N).
+
 ---
 
 ## Stack
@@ -13,9 +15,25 @@ TigerWolves is a mobile-first Next.js web app serving the TigerWolves Tuesday ru
 | Auth | Clerk v7 (`@clerk/nextjs`) — separate Development/Production instances |
 | Hosting | Vercel (free tier, auto-deploys from `main`) |
 | Database | Neon Postgres, queried directly via `@neondatabase/serverless` (raw SQL, no ORM) |
-| Legacy data source | Google Sheets via Apps Script — no longer in the live read/write path as of #85 (2026-07-03); pending full removal in #86 |
+| Analytics | PostHog (`posthog-js` client-side, `posthog-node` server-side) — anonymous only, no PII, no `posthog.identify()` |
+| Error tracking | Sentry (`@sentry/nextjs`) |
 | Unit tests | Vitest (`npm run test:unit`) |
 | E2E tests | Playwright (`npm run test:e2e`) |
+
+---
+
+## Notable feature libraries
+
+These don't show up in the Stack table above because they're scoped to one specific feature rather than the app as a whole — easy to miss on a first read of the codebase, so called out explicitly here:
+
+| Feature | Library | Where | Why |
+|---|---|---|---|
+| Reaction/vote counts on workouts | `@vercel/kv` | `lib/votes.ts` | Actually Upstash Redis under the hood (Vercel KV migrated to Upstash; package name and API stayed the same). High-write, low-relational-value counters fit a key-value store better than adding write-heavy churn to the Postgres tables. |
+| AI-assisted workout metadata | `@anthropic-ai/sdk` | `app/api/workout/infer/route.ts` | See [AI-assisted workout metadata](#ai-assisted-workout-metadata) below. |
+| Onboarding tour | `driver.js` | `components/OnboardingTour.tsx` | See [Onboarding tour and What's New](#onboarding-tour-and-whats-new) below. |
+| Icons | `lucide-react` | throughout `components/` | Standard tree-shakeable SVG icon set. |
+
+"What's New" (the changelog overlay) is **not** a library — it's hand-rolled. See below.
 
 ---
 
@@ -26,7 +44,7 @@ Neon Postgres (workouts, schedule, races, run_leaders tables)
         ↓
   lib/db.ts  (raw SQL queries via @neondatabase/serverless)
         ↓
-  lib/sheets.ts  fetchData()  — unstable_cache wrapper, tag: 'tigerwolves-data', revalidate: 300s
+  lib/db.ts  fetchData()  — unstable_cache-wrapped aggregate read, tag: 'tigerwolves-data', revalidate: 300s
         ↓
   Server Components  (fetch at request time)
         ↓
@@ -35,7 +53,7 @@ Neon Postgres (workouts, schedule, races, run_leaders tables)
 Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('tigerwolves-data') + revalidatePath
 ```
 
-**Migrated from Google Sheets (#85, 2026-07-03):** the app used to read/write via a Google Apps Script JSON endpoint across two spreadsheets. That path is fully replaced — see [DB Migration Plan](DB-Migration-Plan) for the migration history and [ADR-003 amendment](Architecture-Decisions#adr-003-amendment-2026-07-03--prisma-was-never-adopted) for why the actual implementation (raw SQL) differs from what was originally planned (Prisma, a fully normalized schema).
+**Migrated from Google Sheets (#85, 2026-07-03):** the app used to read/write via a Google Apps Script JSON endpoint across two spreadsheets. That path was fully replaced in #85, and the Apps Script/Sheets glue itself was removed entirely in #86 — there is no Sheets code left in the live app. See [DB Migration Plan](DB-Migration-Plan) for the migration history and [ADR-003 amendment](Architecture-Decisions#adr-003-amendment-2026-07-03--prisma-was-never-adopted) for why the actual implementation (raw SQL) differs from what was originally planned (Prisma, a fully normalized schema).
 
 ---
 
@@ -43,15 +61,24 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 | File | Purpose |
 |------|---------|
-| `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping |
-| `lib/sheets.ts` | Thin `unstable_cache` wrapper around `lib/db.ts`'s reads — name is legacy, kept so page imports didn't need to change during the migration |
+| `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly |
 | `lib/data.ts` | TypeScript types, constants (`RUN_LEADERS`, workout categories) |
 | `lib/postBuilder.ts` | Pure functions: `buildPost`, `computeTurnaround`, interval parsers |
 | `lib/workoutForm.ts` | Shared UI constants for add/edit forms |
+| `lib/votes.ts` | Reaction/vote counting against `@vercel/kv` (Upstash Redis) |
+| `lib/analytics.ts` / `lib/analyticsClient.ts` | Server/client PostHog capture helpers — split into two files because `posthog-node` can't bundle into client components without breaking the browser build. Full event list: [PostHog Events](PostHog-Events) |
+| `lib/feedbackUtils.ts` | Pure helpers for the flag-a-workout feedback flow (label/title/body formatting) |
+| `lib/demo.ts` | Demo-mode helpers (`isDemoMode`, `demoVoteData`) — suppress DB writes on the long-lived `demo` branch deployment |
+| `lib/tourSteps.ts` | Step definitions for the onboarding tour (`VISITOR_STEPS`, `LEADER_STEPS`) |
+| `lib/whatsNew.ts` | `CURRENT_VERSION` + `WHATS_NEW` array driving the What's New overlay |
 | `app/actions.ts` | Server actions — `requireAuth()` guard + `lib/db.ts` mutations + `updateTag`/`revalidatePath` |
+| `app/api/vote/route.ts` | Real REST route (not a Server Action) for casting reactions — needs to be callable independent of the demo-mode short-circuit; see [Server Actions vs REST](#server-actions-vs-rest-endpoints) below |
+| `app/api/workout/infer/route.ts` | AI-assisted workout metadata inference (Claude via `@anthropic-ai/sdk`); 401s if unauthenticated |
+| `components/OnboardingTour.tsx` | Onboarding tour, powered by `driver.js` |
+| `components/WhatsNewOverlay.tsx` | Hand-rolled changelog overlay, version-gated via `localStorage` |
 | `scripts/migrate.sql` | Neon schema definition |
-| `scripts/seed.ts` | One-time ETL from Google Sheets into Neon; owns the Sheets-column mapping functions (`mapWorkout` etc.) now that `lib/sheets.ts` no longer needs them |
-| `scripts/apps-script.gs` | Legacy Apps Script source — no longer called by the live app; pending removal in #86 |
+| `scripts/seed.ts` | One-time ETL from Google Sheets into Neon, kept as a historical record of the migration — not part of the live app |
+| `instrumentation.ts` / `instrumentation-client.ts` / `sentry.server.config.ts` / `sentry.edge.config.ts` / `app/global-error.tsx` | Sentry wiring, scaffolded by hand (`@sentry/wizard` needs an interactive TTY/browser login, unavailable in an agent session) |
 | `proxy.ts` | Clerk middleware (renamed from `middleware.ts` to avoid Next.js 16 warning); hardcodes `signInUrl: '/sign-in'` (see ADR-005) |
 
 ---
@@ -65,6 +92,37 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 - Clerk keys in `.env.local` (not committed) and Vercel environment variables.
 
 **Important:** `isLeader` is literally `!!userId` — there is no independent role or allowlist check anywhere in the code. Anyone with a valid session is treated as a leader with full write access. This is only safe because the **Production Clerk instance has Restricted mode enabled** (Configure → Protect → Restrictions) — self sign-up is disabled, so a session can only exist for someone Lou explicitly invited. **Restricted mode must stay on** for this security model to hold; if it's ever turned off, self-registered strangers would get full write access with no code-level gate to stop them. Worth hardening with a real role check if/when the app opens up to public participant accounts (see Release 2 in the [Release Roadmap](Release-Roadmap)).
+
+---
+
+## Server Actions vs REST endpoints
+
+Almost every write in this app goes through a **Server Action** in `app/actions.ts` (`'use server'` at the top of the file) — a client component calls it like a normal async function (`await deleteWorkout(name, variation)`), and Next.js handles the network call, argument serialization, and response under the hood. No URL to define, no `fetch`/`JSON.stringify` to write by hand, and full end-to-end TypeScript checking between the call site and the function signature.
+
+The one exception is `app/api/vote/route.ts`, a genuine REST-style route handler called via `fetch('/api/vote', ...)` from `components/ReactionPicker.tsx`. It's a real HTTP endpoint on purpose: it needs its own demo-mode short-circuit and isn't tightly bound to being called only from within this app's rendered pages, which is the trade-off Server Actions make (they can't be called from outside this Next.js app — no external API, no mobile client, no webhook target).
+
+---
+
+## Observability: error tracking and analytics
+
+**Sentry** (`@sentry/nextjs`) handles error tracking, installed via the Vercel Marketplace integration. Three Next.js runtimes, each with its own init:
+
+- `instrumentation.ts` — server boot hook; dynamically imports `sentry.server.config.ts` (Node runtime) or `sentry.edge.config.ts` (Edge runtime) based on `NEXT_RUNTIME`. Also exports `onRequestError = Sentry.captureRequestError`, which auto-reports any uncaught error thrown in a Server Component, route handler, or Server Action — no manual `try/catch` needed per-route.
+- `instrumentation-client.ts` — browser-side init.
+- All three call `Sentry.init({ dsn, tracesSampleRate: 0 })` — tracing is off on purpose; a no-budget volunteer app shouldn't burn Sentry's separate (smaller) trace quota when only error capture matters.
+
+Automatic capture covers server errors (via `onRequestError`), React render errors (`app/global-error.tsx`, the root error boundary — calls `Sentry.captureException` and shows a generic fallback screen), and unhandled browser exceptions (standard SDK behavior once initialized). Two manual capture calls exist in `app/actions.ts`, inside `createFeedbackIssue`'s GitHub-project-board-linking step — added in #179 so a failed link is visible instead of silently orphaning a feedback issue.
+
+**PostHog** (`posthog-js` / `posthog-node`) handles usage analytics — anonymous only, no PII, no `posthog.identify()` (#151). Both were added together as part of ADR-006's lightweight Release 2 v1 (usage data + error visibility, before investing in a full runner-access model). Full event list and the reasoning behind what is/isn't tracked: **[PostHog Events](PostHog-Events)**.
+
+---
+
+## Onboarding tour and What's New
+
+Two related but distinct pieces of first-run UX, both gated by `localStorage` flags (no server state):
+
+- **Onboarding tour** (`components/OnboardingTour.tsx`) — powered by `driver.js`, lazy-loaded (`await import('driver.js')`) so it never adds to the initial bundle. Auto-launches once per browser, gated by a `tw_tour_seen` flag; steps come from `lib/tourSteps.ts`, split into `VISITOR_STEPS` (always shown) and `LEADER_STEPS` (appended for signed-in leaders).
+- **What's New** (`components/WhatsNewOverlay.tsx`) — **not** a library, hand-rolled. `lib/whatsNew.ts` holds a `CURRENT_VERSION` number and a `WHATS_NEW` array of `{ version, title, description }` entries a developer edits by hand when shipping something worth announcing. On mount, compares `CURRENT_VERSION` against a `tw_version` localStorage value; if stale, shows an overlay filtered to the current version's items, then bumps localStorage on dismiss. Also offers a "See full tour" button that re-launches the onboarding tour.
 
 ---
 
@@ -89,6 +147,12 @@ The schedule suggests a workout type by week-of-month:
 - Location block is TigerWolves-specific (Da Bins, Kent Ave Speedway, Marsha P. Johnson) — will become per-run-series config in Release 3
 - Turnaround point: uses `turnaroundDistance` from the workout record; `computeTurnaround` parses interval instructions to auto-calculate it when not set
 - Two-variation posts: sorted by `progression` field, rendered as Standard/Longer sections
+
+---
+
+## AI-assisted workout metadata
+
+`app/api/workout/infer/route.ts` calls Claude (`claude-sonnet-4-6`, via `@anthropic-ai/sdk`) to help fill out the harder fields on the "add workout" form — distance/time, energy system, HR zone, RPE, which race types and training phases the workout fits, and a short coaching note — from just the workout's name, category, type, and instructions. Auth-gated (401 without a Clerk session), returns parsed JSON matching the `InferredFields` type. This is a convenience for the leader filling out the form, not something that runs automatically or without a human in the loop — the inferred fields land in the form for the leader to review/edit before saving, same as anything else they'd type in by hand.
 
 ---
 
