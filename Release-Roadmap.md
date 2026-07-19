@@ -65,45 +65,59 @@ Actual implementation uses raw `@neondatabase/serverless` queries, not Prisma as
 
 ---
 
-### In progress / up next
+#### Release 2 — Runner Invite ✓ (Epic #101, active v1 sequence complete 2026-07-12)
+**Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)
 
-#### #159 — Redirect foulox.me apex to tigerwolves.foulox.me
-Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` currently serves GoDaddy's default parking page — confirmed safe to overwrite, just needs the DNS + Vercel domain config work.
+| # | Story | Status |
+|---|-------|--------|
+| #151 | Usage analytics + error tracking | shipped 2026-07-06 (PR #168) |
+| #162 | Capture submitter identity on in-app feedback issues | shipped 2026-07-07 (PR #173); along the way found and fixed #179 (feedback issues never linked to the Running Apps project board — PR #180) |
+| #201 | Store chosen variation(s) when setting a plan | shipped 2026-07-10 (PR #202) — prerequisite for #170, see ADR-007 |
+| #170 | Expand workout details from Schedule tab | shipped 2026-07-10 (PR #203) — see ADR-008 |
+| #132 | Runners can react to workouts they like | shipped 2026-07-12 (PR #204) |
+| #205 | Flag a workout for data correction | shipped 2026-07-12 (PR #211) — added to active sequence 2026-07-12, ships before the tour so runners can report bad data before onboarding funnels them in |
+| #106 | Runner onboarding tour | shipped 2026-07-12 (PR #214) |
+| ~~#210~~ | ~~Demo environment for external beta feedback~~ | shipped 2026-07-12 (PR #217), but never fully set up (Neon branch/env vars/dev Clerk account never done) — **now being reversed, see Pre-Release 3 Cleanup below: staging replaces this instead** |
+| #218 | Add flag-a-workout to onboarding tour + What's New | shipped 2026-07-12 (PR #219) |
+| ~~#122~~ | ~~Garmin watch downloads~~ | closed 2026-07-04, split into #166/#167, both closed, no app code needed for either |
+| ~~#159~~ | ~~Redirect foulox.me apex to tigerwolves.foulox.me~~ | **closed 2026-07-19, won't-do** — when the app expands to other NBR runs, NBR itself may want its own domain rather than continuing under Lou's personal `foulox.me`; not worth building a redirect that likely gets replaced |
+| #165 | Runner access request + approval flow | deferred, not abandoned — see below |
+| #105 | Smart in-app feedback (Claude-powered) | paused |
+| #107 | Schedule training window context (NYC Marathon countdown) | paused |
+
+**Planning note (2026-07-04) — resolved 2026-07-05:** Lou was rethinking this release with a customer-obsessed lens after Garmin dropped out as a weekly-engagement hook, questioning whether "Runner Invite" was even the right release to pursue — see the [original planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). **Resolution:** rather than building the full #165 access/approval model first, Lou shipped a lightweight v1 — tell participants the app exists for seeing upcoming runs, collect feedback in-app, and watch actual usage (#151) before investing further. #165's heavier access-control model stays deferred until there's real signal it's needed. See [ADR-006](Architecture-Decisions#adr-006-release-2-narrowed-to-a-lightweight-v1-before-the-full-access-model-2026-07-05).
+
+**Garmin (#122, closed) — resolved without building anything:** split into #166 (routes) and #167 (structured workouts), both closed 2026-07-04. Routes: Strava's existing Garmin course sync already does this end-to-end — each runner opts in individually, zero app code. Structured workouts: no viable automated push exists without Garmin Developer Program approval (closed to new applicants); every workaround was tested and rejected — see #122's comment history.
+
+**Access control (#165):** NBR's existing practice only shares route/workout detail with waiver-signed team members (enforced today via Heylo access) — a real privacy/liability requirement, not a nice-to-have. The public Library has no live exposure today since it only contains TigerWolves' non-route workouts. This becomes a real problem once Release 3 adds another run's actual routes to the shared Library — **#165 needs to land before or alongside that work.** The public Schedule stays fully open with zero friction regardless — this is only about the detail layer beneath it.
+
+**Usage read after launch (2026-07-19):** first read of PostHog data post-launch is unreliable — pre-announcement baseline showed ~20 "users" against ~7 real humans, and reactions (#132) appear barely used (as far as Lou can tell, he's the only one who's clicked one). Root-caused to real instrumentation gaps, not just low engagement — see #227 (no named reaction event, no bot/internal-traffic filtering) and #228 (no tour-funnel visibility, so "is the tour too heavy" can't be answered from data yet) in the cleanup batch below.
 
 ---
 
-### Planned
+### Pre-Release 3 Cleanup
 
-#### Release 2 — Runner Invite (Epic #101)
-**Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)
+Before grooming Release 3's genericization stories, resolving a batch of small-but-real issues so that work starts from a clean state — plus two open questions that should land before #108–111 get groomed, so they don't need re-grooming later.
 
-| # | Story |
-|---|-------|
-| #151 | Usage analytics + error tracking — **active v1, shipped 2026-07-06 (PR #168).** Anonymous unique-visitor count + named event tracking (PostHog) and error tracking (Sentry). Deliberately no `posthog.identify()` — stays anonymous even after #162 ships. |
-| #162 | Capture submitter identity on in-app feedback issues — **active v1, shipped 2026-07-07 (PR #173).** Clerk identity for signed-in leaders, optional Name/Email fields on the form for anonymous visitors. No accounts, no approval flow, no link to #151. Along the way, found and fixed #179 (feedback issues were never linked to the Running Apps project board — PR #180, merged 2026-07-07). |
-| #201 | Store chosen variation(s) when setting a plan — **prerequisite for #170, filed + built 2026-07-10 (PR #202).** Adds `selected_variations TEXT[]` to the schedule table so #170 can do an exact lookup and show two options when the leader chose both Standard + Longer. See ADR-007. |
-| #170 | Expand workout details from Schedule tab — **active v1, blocked by #201.** Groomed 2026-07-10: fields list locked (reason, distTime, instructions, lapStructure, energySystem, hrZone, rpe, trainingPhases, raceTypes, author); button renamed "Plan week →" (see ADR-008); tests spec'd (Vitest unit + Playwright E2E). Ready to branch once #201 merges. |
-| #132 | Runners can react to workouts they like — **active v1, ships after #170.** Moved from paused into active sequence 2026-07-10 — reactions need the expanded detail view (#170) to be in place first. Ships before #106 (onboarding tour). |
-| #106 | Runner onboarding tour — **active v1, ships last.** Already fully groomed with an implementation plan from an earlier session; confirmed 2026-07-05 it matches the goal as-is. |
-| #165 | Runner access request + approval flow — **deferred, not abandoned.** See planning resolution below. |
-| #105 | Smart in-app feedback (Claude-powered) — paused, not being groomed further right now |
-| #107 | Schedule training window context (NYC Marathon countdown) — paused, not being groomed further right now |
-| ~~#122~~ | ~~Garmin watch downloads~~ — **closed 2026-07-04, split into #166/#167, both closed, no app code needed for either.** |
-| #159 | Redirect foulox.me apex to tigerwolves.foulox.me — friendlier invite URL, paused with the rest of the backlog above |
+| # | Item | Why it's here |
+|---|------|----------------|
+| #172 | Unified header across all pages, Admin folded into person icon | Auth/leader-badge UI is currently three slightly different implementations (`HeaderAuth`, `LeaderBadge`) across Schedule/Library/Races — unify now so Release 3 only has to make one header multi-run-aware, not three |
+| #143 | Controlled test data for all E2E tests | Release 3 touches schema (run series entity, per-event overrides) — want deterministic fixtures before that refactor lands, not after |
+| #209 | Run leaders can see and action community-flagged issues | #221 (a real flagged data issue) has no leader-facing resolution path today; more runs means more flags with nowhere to go |
+| #226 | RPE field data quality audit | #221 flagged one instance of a date/timestamp value where a 1-10 rating belongs — Lou believes this is systemic, not isolated; possibly a Sheets→Postgres migration artifact |
+| #227 | Fix PostHog instrumentation — reactions + bot filtering | Reaction usage is currently invisible (no named event); no bot/internal-traffic filtering means usage numbers aren't trustworthy |
+| #228 | Track onboarding tour step-level funnel | No way today to see where people drop off in the tour, or whether it's too long |
+| #229 | Remove standalone demo-mode code | #210 shipped demo-mode code that never got finished/used — staging now serves as the external demo path instead, so this code is dead weight |
+| #230 | Add app-usage nudge + reaction CTA to Heylo post | Heylo is the one thing every participant reads weekly and currently doesn't mention the app at all — light-touch addition pointing to upcoming workouts + the react feature |
+| #146 | Plan-time turnaround prompt | Reprioritized 2026-07-19 — also gets a new AC: leaders need to see a turnaround-missing flag directly on the Schedule/Plan card, not just discover it at Heylo-post-generation time |
 
-**Planning note (2026-07-04) — resolved 2026-07-05:** Lou was rethinking this release with a customer-obsessed lens after Garmin dropped out as a weekly-engagement hook, questioning whether "Runner Invite" was even the right release to pursue — see the [original planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). **Resolution:** rather than building the full #165 access/approval model first, Lou is shipping a lightweight v1 — tell participants the app exists for seeing upcoming runs, collect feedback in-app, and watch actual usage (#151) before investing further. #165's heavier access-control model is deferred until there's real signal that it's needed, not shelved indefinitely. See [ADR-006](Architecture-Decisions#adr-006-release-2-narrowed-to-a-lightweight-v1-before-the-full-access-model-2026-07-05) for the full reasoning.
-
-**Garmin (#122, closed) — resolved without building anything:** split into #166 (routes) and #167 (structured workouts), both closed 2026-07-04 after a real research spike. Routes: Strava's existing Garmin course sync already does this end-to-end (confirmed on a real device) — each runner opts in individually, zero app code. Structured workouts: no viable automated push exists without a Garmin Developer Program approval (closed to new applicants, business-only when open); every workaround (FIT file + USB, Connect IQ custom app, reverse-engineered API requiring the runner's raw password) was tested and rejected for concrete reasons — see #122's comment history for the full trail. Release Goal above updated to drop Garmin as a planned feature.
-
-**Usage analytics (#151):** refined 2026-07-04 — Lou's actual priority is named events for **library cleanup** (editing, combining/regrouping into families, turnaround setup), **scheduling runs**, and **posting runs** (Heylo copy) — not a vague "key actions" bucket. None of this is automatic: PostHog only gives page views + session replay for free; every specific action needs an explicit `posthog.capture()` call added at the point in the code where it happens (`app/actions.ts` server actions for most of these, but "posting" is client-side only in `PlanClient.tsx` since there's no server round-trip for the copy button). #151's AC now names the exact events and includes building a small `lib/analytics.ts` helper so future stories have an obvious place to add tracking. A mandatory "Analytics" section for the story template (mirroring Testing/Performance impact) is planned as a *follow-up* once that helper exists — not before, since there'd be no mechanism yet to point stories at. (An earlier incident — not being able to tell if Luis used a shared Heylo link or navigated directly — motivated entry-point tracking in an earlier pass; Lou confirmed 2026-07-04 that's a minor nice-to-have, not a driver of this story.) Sentry (error tracking) is unaffected by this refinement.
-
-**Access control (#165) — new, supersedes the old "no accounts" scope note:** NBR's existing practice only shares route/workout detail with team members who've signed a waiver (enforced today via Heylo access) — this is a real privacy/liability requirement, not a nice-to-have. Checked the live app: the Garmin-relevant `mapLink`/route data is already correctly leader-only (only rendered in the leader-gated Plan tab); Lou confirmed the public Library has no live exposure today since it only contains TigerWolves' non-route workouts. But this becomes a real problem once this release's multi-run expansion (Release 3) adds other runs' actual routes to the Library — #165 needs to land before or alongside that work. #165 is now the most foundational story here: #122's route-download cases, #132's reactions, and #105/#162's feedback attribution can all build on whatever identity model comes out of it rather than each inventing their own. The public Schedule stays fully open with zero friction regardless — this is only about the detail layer beneath it.
+**Open architecture question — runners who do both runs:** none of Release 3 (#108–111, #87) or Release 4 (#112–115) currently account for a runner who participates in more than one NBR run (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before grooming #108–111, not after.
 
 ---
 
 #### Release 3 — Run Series Foundation (Epic #102)
 **Goal:** Everything hardcoded to TigerWolves becomes per-run-series config.
-**Depends on:** DB Sprint.
+**Depends on:** DB Sprint (done). **Should wait on:** the Pre-Release 3 Cleanup batch above, and the multi-run-runner architecture question, so these stories are groomed against a complete picture instead of needing a second pass.
 
 | # | Story |
 |---|-------|
@@ -113,7 +127,7 @@ Backlog. Quality-of-life improvement so friends have a shorter URL. `foulox.me` 
 | #111 | Leader rotation schedule |
 | #87 | Configurable run leader roster per run |
 
-**Privacy dependency (noted 2026-07-04):** once other NBR runs' actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see Release 2's #165). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
+**Privacy dependency:** once another NBR run's actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see Release 2's #165). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
 
 ---
 
@@ -149,5 +163,5 @@ Runs 2–5 are building toward a participant declaring a race goal and the app f
 
 Key features expected to drive fast participant growth (once DB is solid):
 - Multi-week schedule view
-- React to / vote on upcoming workouts (#132)
+- ~~React to / vote on upcoming workouts (#132)~~ — shipped 2026-07-12; usage still low, see #227/#228 in Pre-Release 3 Cleanup
 - ~~Download workouts to Garmin watch (#122)~~ — resolved 2026-07-04 without app code (Strava course sync for routes; workout push blocked on Garmin's Developer Program)
