@@ -148,6 +148,7 @@ The schedule suggests a workout type by week-of-month:
 
 `buildPost` in `lib/postBuilder.ts` assembles the post from a `ScheduleEntry` and one or two `Workout` objects:
 
+- App-usage CTA (#230): right after the opening header line, a fixed block — the app URL flanked by 👉👈, then a line pointing at the upcoming-schedule view, then a line asking runners to react to workouts. Static text, no per-post toggle. Ships as plain text via `navigator.clipboard.writeText` — the app has no control over whether Heylo actually renders the URL as a tappable link, that depends entirely on Heylo's own auto-linking behavior.
 - Location block is TigerWolves-specific (Da Bins, Kent Ave Speedway, Marsha P. Johnson) — will become per-run-series config in Release 3
 - Turnaround point: uses `turnaroundDistance` from the workout record; `computeTurnaround` parses interval instructions to auto-calculate it when not set — handles `N×(Xs/Ys)`, `N×(Xmin/Ymin)`, `N sets of`, and `/`-separated formats; falls back to `[add before posting]` if the format isn't recognized
 - Two-variation posts: sorted by `progression` field, rendered as Standard/Longer sections
