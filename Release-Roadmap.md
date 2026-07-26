@@ -22,29 +22,29 @@ Longer term: more running clubs, training-aware plans, and coach-athlete tools.
 
 ---
 
-### Pre-Release 3 Cleanup
+### Release 3 — Cleanup & Hardening (Epic #231)
 
-Before grooming Release 3's genericization stories, resolving a batch of small-but-real issues so that work starts from a clean state — plus one open question that should land before #108–111 get groomed, so they don't need re-grooming later.
+Before grooming Release 4's genericization stories, resolving a batch of small-but-real issues so that work starts from a clean state — plus one open question that should land before #108–111 get groomed, so they don't need re-grooming later.
 
 | # | Item | Why it's here |
 |---|------|----------------|
-| #172 | Unified header across all pages, Admin folded into person icon | Auth/leader-badge UI is currently three slightly different implementations (`HeaderAuth`, `LeaderBadge`) across Schedule/Library/Races — unify now so Release 3 only has to make one header multi-run-aware, not three |
-| #143 | Controlled test data for all E2E tests | Release 3 touches schema (run series entity, per-event overrides) — want deterministic fixtures before that refactor lands, not after |
+| #172 | Unified header across all pages, Admin folded into person icon | Auth/leader-badge UI is currently three slightly different implementations (`HeaderAuth`, `LeaderBadge`) across Schedule/Library/Races — unify now so Release 4 only has to make one header multi-run-aware, not three |
+| #143 | Controlled test data for all E2E tests | Release 4 touches schema (run series entity, per-event overrides) — want deterministic fixtures before that refactor lands, not after |
 | #209 | Run leaders can see and action community-flagged issues | #221 (a real flagged data issue) has no leader-facing resolution path today; more runs means more flags with nowhere to go |
 | #226 | RPE field data quality audit | #221 flagged one instance of a date/timestamp value where a 1-10 rating belongs — Lou believes this is systemic, not isolated; possibly a Sheets→Postgres migration artifact |
-| #227 | Fix PostHog instrumentation — reactions + bot filtering | Reaction usage is currently invisible (no named event); no bot/internal-traffic filtering means usage numbers aren't trustworthy |
-| #228 | Track onboarding tour step-level funnel | No way today to see where people drop off in the tour, or whether it's too long |
+| #227 | Fix PostHog instrumentation — reactions + bot filtering, tour funnel | Reaction usage is currently invisible (no named event); no bot/internal-traffic filtering means usage numbers aren't trustworthy. Absorbed #228's tour-funnel scope 2026-07-26 |
+| ~~#228~~ | ~~Track onboarding tour step-level funnel~~ | closed 2026-07-26, superseded — folded into #227 above rather than tracked separately |
 | #229 | Remove standalone demo-mode code | #210 shipped demo-mode code that never got finished/used — staging now serves as the external demo path instead, so this code is dead weight |
 | #230 | Add app-usage nudge + reaction CTA to Heylo post | Heylo is the one thing every participant reads weekly and currently doesn't mention the app at all — light-touch addition pointing to upcoming workouts + the react feature |
 | #146 | Plan-time turnaround prompt | Reprioritized 2026-07-19 — also gets a new AC: leaders need to see a turnaround-missing flag directly on the Schedule/Plan card, not just discover it at Heylo-post-generation time |
 
-**Open architecture question — runners who do both runs:** none of Release 3 (#108–111, #87) or Release 4 (#112–115) currently account for a runner who participates in more than one NBR run (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before grooming #108–111, not after.
+**Open architecture question — runners who do both runs:** none of Release 4 (#108–111, #87) or Release 5 (#112–115) currently account for a runner who participates in more than one NBR run (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before grooming #108–111, not after.
 
 ---
 
-#### Release 3 — Run Series Foundation (Epic #102)
+#### Release 4 — Run Series Foundation (Epic #102)
 **Goal:** Everything hardcoded to TigerWolves becomes per-run-series config.
-**Depends on:** DB Sprint (done). **Should wait on:** the Pre-Release 3 Cleanup batch above, and the multi-run-runner architecture question, so these stories are groomed against a complete picture instead of needing a second pass.
+**Depends on:** DB Sprint (done). **Should wait on:** the Release 3 — Cleanup & Hardening batch above, and the multi-run-runner architecture question, so these stories are groomed against a complete picture instead of needing a second pass.
 
 | # | Story |
 |---|-------|
@@ -54,13 +54,13 @@ Before grooming Release 3's genericization stories, resolving a batch of small-b
 | #111 | Leader rotation schedule |
 | #87 | Configurable run leader roster per run |
 
-**Privacy dependency:** once another NBR run's actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see Release 2's #165). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
+**Privacy dependency:** once another NBR run's actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see #165, now an unassigned backlog orphan — formerly tracked under Release 2). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
 
 ---
 
-#### Release 4 — Second Run Onboarding (Epic #103)
+#### Release 5 — Second Run Onboarding (Epic #103)
 **Goal:** Onboard the next NBR run — prioritizing one focused on NYC Marathon training prep. Which specific run fits that isn't decided yet (previously assumed MMER by default; that's no longer settled). Library governance. Run leader pitch tour.
-**Depends on:** Release 3.
+**Depends on:** Release 4.
 
 | # | Story |
 |---|-------|
@@ -71,7 +71,7 @@ Before grooming Release 3's genericization stories, resolving a batch of small-b
 
 ---
 
-#### Release 5 — Training Context (Epic #104)
+#### Release 6 — Training Context (Epic #104)
 **Goal:** Participant declares a race goal; workouts shown in training phase context. First trainer_v1 intersection.
 **Depends on:** Release 2 (feedback informs this).
 
@@ -86,7 +86,7 @@ Before grooming Release 3's genericization stories, resolving a batch of small-b
 
 ### Vision
 
-An app designed to support NBR runs — for the run leaders who plan them and the runners across all of them. Releases 2–5 build toward that: one run today, a second run next (picked for NYC Marathon relevance), then more runs with runners who do more than one seeing their whole week in one place, eventually training-aware plans tied to a declared race goal. Also still wanted, not yet tracked as an issue: a multi-week schedule view.
+An app designed to support NBR runs — for the run leaders who plan them and the runners across all of them. Releases 2–6 build toward that: one run today, a second run next (picked for NYC Marathon relevance), then more runs with runners who do more than one seeing their whole week in one place, eventually training-aware plans tied to a declared race goal. Also still wanted, not yet tracked as an issue: a multi-week schedule view.
 
 Beyond NBR: other running clubs, full trainer_v1 intersection.
 
@@ -94,7 +94,7 @@ Beyond NBR: other running clubs, full trainer_v1 intersection.
 
 ### Shipped
 
-#### Release 2 — Runner Invite ✓ (Epic #101, active v1 sequence complete 2026-07-12)
+#### Release 2 — Runner Invite ✓ (Epic #101, closed 2026-07-26 — active v1 sequence complete 2026-07-12)
 **Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)
 
 | # | Story | Status |
@@ -110,15 +110,17 @@ Beyond NBR: other running clubs, full trainer_v1 intersection.
 | #218 | Add flag-a-workout to onboarding tour + What's New | shipped 2026-07-12 (PR #219) |
 | ~~#122~~ | ~~Garmin watch downloads~~ | closed 2026-07-04, split into #166/#167, both closed, no app code needed for either |
 | ~~#159~~ | ~~Redirect foulox.me apex to tigerwolves.foulox.me~~ | closed 2026-07-19, won't-do — when the app expands to other NBR runs, NBR itself may want its own domain rather than continuing under Lou's personal `foulox.me`; not worth building a redirect that likely gets replaced |
-| #165 | Runner access request + approval flow | deferred, not abandoned — see below |
-| #105 | Smart in-app feedback (Claude-powered) | paused |
-| #107 | Schedule training window context (NYC Marathon countdown) | paused |
+
+**Closed out 2026-07-26** with 3 items still unshipped — rather than leave them parked inside a closed release implying they were part of its scope, they've been unassigned from the milestone and are now unhomed backlog orphans, to be re-groomed into whichever future release fits when picked back up:
+- **#165** Runner access request + approval flow — deferred not abandoned, see the access-control note below; must land before/alongside Release 4 adding another run's real routes to the shared Library
+- **#105** Smart in-app feedback (Claude-powered) — paused, needs grooming
+- **#107** Schedule training window context (NYC Marathon countdown) — paused, needs grooming
 
 **Planning note (2026-07-04) — resolved 2026-07-05:** Lou was rethinking this release with a customer-obsessed lens after Garmin dropped out as a weekly-engagement hook, questioning whether "Runner Invite" was even the right release to pursue — see the [original planning comment on #101](https://github.com/foulox/tigerwolves/issues/101#issuecomment-4878961695). **Resolution:** rather than building the full #165 access/approval model first, Lou shipped a lightweight v1 — tell participants the app exists for seeing upcoming runs, collect feedback in-app, and watch actual usage (#151) before investing further. #165's heavier access-control model stays deferred until there's real signal it's needed. See [ADR-006](Architecture-Decisions#adr-006-release-2-narrowed-to-a-lightweight-v1-before-the-full-access-model-2026-07-05).
 
 **Garmin (#122, closed) — resolved without building anything:** split into #166 (routes) and #167 (structured workouts), both closed 2026-07-04. Routes: Strava's existing Garmin course sync already does this end-to-end — each runner opts in individually, zero app code. Structured workouts: no viable automated push exists without Garmin Developer Program approval (closed to new applicants); every workaround was tested and rejected — see #122's comment history.
 
-**Access control (#165):** NBR's existing practice only shares route/workout detail with waiver-signed team members (enforced today via Heylo access) — a real privacy/liability requirement, not a nice-to-have. The public Library has no live exposure today since it only contains TigerWolves' non-route workouts. This becomes a real problem once Release 3 adds another run's actual routes to the shared Library — **#165 needs to land before or alongside that work.** The public Schedule stays fully open with zero friction regardless — this is only about the detail layer beneath it.
+**Access control (#165):** NBR's existing practice only shares route/workout detail with waiver-signed team members (enforced today via Heylo access) — a real privacy/liability requirement, not a nice-to-have. The public Library has no live exposure today since it only contains TigerWolves' non-route workouts. This becomes a real problem once Release 4 adds another run's actual routes to the shared Library — **#165 needs to land before or alongside that work.** The public Schedule stays fully open with zero friction regardless — this is only about the detail layer beneath it.
 
 **Usage read after launch (2026-07-19):** first read of PostHog data post-launch is unreliable — pre-announcement baseline showed ~20 "users" against ~7 real humans, and reactions (#132) appear barely used (as far as Lou can tell, he's the only one who's clicked one). Root-caused to real instrumentation gaps, not just low engagement — see #227 (no named reaction event, no bot/internal-traffic filtering) and #228 (no tour-funnel visibility, so "is the tour too heavy" can't be answered from data yet) in the cleanup batch above.
 
