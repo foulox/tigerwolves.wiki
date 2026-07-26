@@ -115,7 +115,7 @@ A workout can have a base version and one or more progressions. The **Progressio
 
 Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order.
 
-The view opens scrolled to the next upcoming Tuesday ("NEXT UP"), with a sliver of the last past week peeking above to signal there's history. Scrolling up reveals past weeks (last 8 by default, "Load more history" for older ones), styled muted/greyed-out to distinguish them from what's upcoming. Reactions work on past weeks the same as upcoming ones.
+The view opens scrolled to the next upcoming Tuesday ("NEXT UP"), with a sliver of the last past week peeking above to signal there's history. Scrolling up reveals the last 8 past weeks, styled muted/greyed-out to distinguish them from what's upcoming — this is a hard cap, not paginated; older history isn't shown. Reactions work on past weeks the same as upcoming ones.
 
 Changing *which* workout is scheduled for an upcoming week still only happens on the Plan page — the Schedule view itself doesn't let you re-pick a workout. Past weeks are different: since the run already happened, there's nothing to re-plan, but leaders get an **"Edit in library →"** button instead of "Plan week →" on past cards — it jumps straight to that workout's entry in the Library so you can fix its data (RPE, turnaround, instructions, etc.) if something was recorded wrong. That edit updates the shared library entry, so it's corrected everywhere that workout gets used again, not just retroactively for that one past week.
 
