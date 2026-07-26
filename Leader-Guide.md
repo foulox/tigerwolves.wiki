@@ -29,7 +29,7 @@ The app has a bottom navigation bar with four tabs:
 
 | Tab | Who can see it | What it's for |
 |-----|---------------|---------------|
-| **Schedule** | Everyone | Upcoming Tuesdays — leader, workout type, workout name |
+| **Schedule** | Everyone | Upcoming Tuesdays, plus scrollable past weeks (muted) — leader, workout type, workout name |
 | **Plan** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
 | **Library** | Everyone (leaders can edit) | Browse, add, edit, and delete workouts |
 | **Races** | Everyone | Upcoming races with countdowns |
@@ -113,7 +113,11 @@ A workout can have a base version and one or more progressions. The **Progressio
 
 ## The Schedule (Schedule tab)
 
-Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order. This view is read-only — changes to the workout or type happen on the Plan page.
+Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order.
+
+The view opens scrolled to the next upcoming Tuesday ("NEXT UP"), with a sliver of the last past week peeking above to signal there's history. Scrolling up reveals past weeks (last 8 by default, "Load more history" for older ones), styled muted/greyed-out to distinguish them from what's upcoming. Reactions work on past weeks the same as upcoming ones.
+
+Changing *which* workout is scheduled for an upcoming week still only happens on the Plan page — the Schedule view itself doesn't let you re-pick a workout. Past weeks are different: since the run already happened, there's nothing to re-plan, but leaders get an **"Edit in library →"** button instead of "Plan week →" on past cards — it jumps straight to that workout's entry in the Library so you can fix its data (RPE, turnaround, instructions, etc.) if something was recorded wrong. That edit updates the shared library entry, so it's corrected everywhere that workout gets used again, not just retroactively for that one past week.
 
 > **Note:** The run leader roster and rotation order are currently hardcoded in the app's source code (`lib/data.ts`). If a leader joins or leaves, or the rotation order changes, a developer needs to update the code. Making the roster editable in the app is planned — see the [Product Roadmap](Product-Roadmap).
 
