@@ -34,7 +34,7 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 | #226 | RPE field data quality audit | #221 flagged one instance of a date/timestamp value where a 1-10 rating belongs — Lou believes this is systemic, not isolated; possibly a Sheets→Postgres migration artifact |
 | ~~#227~~ | ~~Fix PostHog instrumentation — reactions + bot filtering, tour funnel~~ | closed 2026-07-28 — Tigerwolves Dashboard built 2026-07-26, Lou confirmed it answers the original questions after checking it throughout the day 2026-07-28. See [PostHog-Events](PostHog-Events#usage-dashboard) |
 | ~~#228~~ | ~~Track onboarding tour step-level funnel~~ | closed 2026-07-26, superseded — folded into #227 above rather than tracked separately |
-| #229 | Remove standalone demo-mode code | #210 shipped demo-mode code that never got finished/used — staging now serves as the external demo path instead, so this code is dead weight |
+| ~~#229~~ | ~~Remove standalone demo-mode code~~ | shipped 2026-07-28 (PR #252) — deleted the flag, `DemoBanner`, localStorage vote shim, fake vote seeding; CLAUDE.md's stale `Demo:` line removed too. Manual follow-up still open: delete the `demo` git branch/Vercel deployment and its env vars |
 | #230 | Add app-usage nudge + reaction CTA to Heylo post | Heylo is the one thing every participant reads weekly and currently doesn't mention the app at all — light-touch addition pointing to upcoming workouts + the react feature |
 | #146 | Plan-time turnaround prompt | Reprioritized 2026-07-19 — also gets a new AC: leaders need to see a turnaround-missing flag directly on the Schedule/Plan card, not just discover it at Heylo-post-generation time |
 
