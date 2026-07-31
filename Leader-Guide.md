@@ -32,7 +32,7 @@ The app has a bottom navigation bar with four tabs:
 | **Schedule** | Everyone | Upcoming Tuesdays, plus scrollable past weeks (muted) — leader, workout type, workout name |
 | **Plan** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
 | **Library** | Everyone (leaders can edit) | Browse, add, edit, and delete workouts |
-| **Races** | Everyone | Upcoming races with countdowns |
+| **Races** | Everyone | Upcoming races with countdowns; anyone can add a race and tag their own priority for it (Target/Tune-Up/Fun) — see below |
 
 The **Plan** tab only appears after you sign in — visitors see three tabs, leaders see four.
 
@@ -120,6 +120,16 @@ The view opens scrolled to the next upcoming Tuesday ("NEXT UP"), with a sliver 
 Changing *which* workout is scheduled for an upcoming week still only happens on the Plan page — the Schedule view itself doesn't let you re-pick a workout. Past weeks are different: since the run already happened, there's nothing to re-plan, but leaders get an **"Edit in library →"** button instead of "Plan week →" on past cards — it jumps straight to that workout's entry in the Library so you can fix its data (RPE, turnaround, instructions, etc.) if something was recorded wrong. That edit updates the shared library entry, so it's corrected everywhere that workout gets used again, not just retroactively for that one past week.
 
 > **Note:** The run leader roster and rotation order are currently hardcoded in the app's source code (`lib/data.ts`). If a leader joins or leaves, or the rotation order changes, a developer needs to update the code. Making the roster editable in the app is planned — see the [Product Roadmap](Product-Roadmap).
+
+---
+
+## The Races page
+
+Anyone — no sign-in required — can tap **+ Add a race** to add an upcoming race: name, date, distance, location, and who's organizing it. A newly-added race shows a gray **Unverified** pill until a leader clears it.
+
+Each race shows three tappable pills — 🎯 **Target**, 🔧 **Tune-Up**, 🎉 **Fun** — with a running count next to each. Tapping one tags *your own* priority for that race (tap the same one again to remove your tag); the counts are anonymous and aggregate across everyone who's tagged that race, so at a glance you can see how many people in the group are building toward it and how hard. This is what informs workout planning — a race with a lot of Target taps in the next few weeks is a signal to plan accordingly.
+
+If something about a race's details looks wrong, anyone can tap **Flag an issue** and describe what's off — the race gets a red flag badge visible to everyone (so nobody flags the same thing twice) until a leader clears it. As a signed-in leader, tapping that flag opens an editable form pre-filled with the race's current details — fix what's wrong and save, which clears the flag and marks the race verified in one step. Leaders can also just tap **✓ Mark as verified** on an unverified race directly, without waiting for someone to report a problem.
 
 ---
 

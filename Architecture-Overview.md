@@ -31,6 +31,7 @@ These don't show up in the Stack table above because they're scoped to one speci
 | Feature | Library | Where | Why |
 |---|---|---|---|
 | Reaction/vote counts on workouts | `@vercel/kv` | `lib/votes.ts` | Actually Upstash Redis under the hood (Vercel KV migrated to Upstash; package name and API stayed the same). High-write, low-relational-value counters fit a key-value store better than adding write-heavy churn to the Postgres tables. |
+| Race priority tags (Target/Tune-Up/Fun) | `@vercel/kv` | `lib/raceTags.ts` | Same reasoning as votes: an aggregate per-race tally across anonymous runners, not a single value the `races` row could hold. Client remembers its own tag in `localStorage` (`tw_race_tags`) and sends `previousTier` on every change — same honor-system delta as `lib/votes.ts`, no server-side visitor identity. |
 | AI-assisted workout metadata | `@anthropic-ai/sdk` | `app/api/workout/infer/route.ts` | See [AI-assisted workout metadata](#ai-assisted-workout-metadata) below. |
 | Onboarding tour | `driver.js` | `components/OnboardingTour.tsx` | See [Onboarding tour and What's New](#onboarding-tour-and-whats-new) below. |
 | Icons | `lucide-react` | throughout `components/` | Standard tree-shakeable SVG icon set. |
@@ -68,6 +69,7 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `lib/postBuilder.ts` | Pure functions: `buildPost`, `computeTurnaround`, interval parsers |
 | `lib/workoutForm.ts` | Shared UI constants for add/edit forms |
 | `lib/votes.ts` | Reaction/vote counting against `@vercel/kv` (Upstash Redis) |
+| `lib/raceTags.ts` | Race priority tally (Target/Tune-Up/Fun) against `@vercel/kv` — same pattern as `lib/votes.ts` |
 | `lib/analytics.ts` / `lib/analyticsClient.ts` | Server/client PostHog capture helpers — split into two files because `posthog-node` can't bundle into client components without breaking the browser build. Full event list: [PostHog Events](PostHog-Events) |
 | `lib/feedbackUtils.ts` | Pure helpers for the flag-a-workout feedback flow (label/title/body formatting) |
 | `lib/demo.ts` | Demo-mode helpers (`isDemoMode`, `demoVoteData`) — suppress DB writes on the long-lived `demo` branch deployment |
@@ -75,6 +77,8 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `lib/whatsNew.ts` | `CURRENT_VERSION` + `WHATS_NEW` array driving the What's New overlay |
 | `app/actions.ts` | Server actions — `requireAuth()` guard + `lib/db.ts` mutations + `updateTag`/`revalidatePath` |
 | `app/api/vote/route.ts` | Real REST route (not a Server Action) for casting reactions — needs to be callable independent of the demo-mode short-circuit; see [Server Actions vs REST](#server-actions-vs-rest-endpoints) below |
+| `app/api/race-tag/route.ts` | Real REST route for casting a race priority tag, same shape as `app/api/vote/route.ts` |
+| `components/RacesClient.tsx` | Client component for the Races page (#238) — add-a-race, tap-to-tag priority pills, flag→fix flow. Anyone can add a race and flag a data issue; only signed-in leaders can mark a race verified or fix flagged data (`requireAuth()` in the underlying Server Actions) |
 | `app/api/workout/infer/route.ts` | AI-assisted workout metadata inference (Claude via `@anthropic-ai/sdk`); 401s if unauthenticated |
 | `components/OnboardingTour.tsx` | Onboarding tour, powered by `driver.js` |
 | `components/WhatsNewOverlay.tsx` | Hand-rolled changelog overlay, version-gated via `localStorage` |
