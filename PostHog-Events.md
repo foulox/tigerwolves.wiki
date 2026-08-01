@@ -40,9 +40,13 @@ Fired from `app/actions.ts` / `app/api/vote/route.ts`, after the DB mutation suc
 | `workouts_combined` | Admin regroups standalone workouts into a family | — |
 | `workout_added` | New workout or variation created in the Library | `isVariation: boolean` |
 | `workout_edited` | Existing workout updated | `turnaroundChanged: boolean` |
+| `workout_deleted` | A workout is deleted from the Library | — |
 | `reaction_cast` | A participant votes/reacts on a workout (1–5 rating) | `workoutId`, `workoutName`, `rating`, `emoji`, `is_change` (true if this replaces a prior vote) |
-
-**Not tracked:** deleting a workout (`deleteWorkout` in `app/actions.ts`) fires no event. Submitting flag-a-workout feedback (`createFeedbackIssue`) also fires no PostHog event — it only creates a GitHub issue.
+| `feedback_submitted` | In-app feedback form submitted (bug/feature/workout-data/run-leader) | `type`, `hasScreenshot: boolean`, `isLeader: boolean` |
+| `race_added` | A race is added to the Races page (#238) | `isLeader: boolean` |
+| `race_flagged` | A race is flagged for a data issue (#238) | `raceId`, `isLeader: boolean` |
+| `race_verified` | A leader verifies a flagged race is correct (#238) | `raceId`, `isLeader: true` |
+| `race_fixed` | A leader edits a flagged race's fields to resolve it (#238) | `raceId`, `isLeader: true` |
 
 ## Client-side events
 
@@ -65,15 +69,15 @@ Two capture paths, split because `posthog-node` can't be bundled into client com
 | Runs | Server (server actions, route handlers) | Browser |
 | SDK | `posthog-node` | `posthog-js` |
 | Helper | `captureServerEvent(event, properties?)` | `captureClientEvent(event, properties?)` |
-| `isLeader` tagging | Always `isLeader: true` — see known bug below | `posthog.register({ isLeader })` super-property, re-registered on every `initAnalytics()` call so it can't get stuck stale after sign-in |
+| `isLeader` tagging | `true`/`false` per call, computed from real auth state — see below | `posthog.register({ isLeader })` super-property, re-registered on every `initAnalytics()` call so it can't get stuck stale after sign-in |
 
 **Why this shape:** the goal is lightweight behavioral/funnel data — who's using Schedule vs. Plan, whether people expand cards, whether votes get cast — without identifying anyone. `isLeader` is the only dimension events are segmented by, and it comes from Clerk auth state, not from any submitted personal data.
 
-**Known bug (#240):** `captureServerEvent` hardcodes `distinctId: 'server-actions'` and `isLeader: true` for every server-side event. This makes `reaction_cast` (fired from the public, unauthenticated `/api/vote` route — normally a runner, not a leader) mislabeled as leader activity, and means "Unique users" analysis is meaningless on any server-fired event, since they all collapse into one fake person. Doesn't affect the other four server events' `isLeader` value (those genuinely only fire from `requireAuth()`-gated leader actions), but the `distinctId` issue applies to all five.
+**Fixed (#240, was a bug):** `captureServerEvent` used to hardcode `distinctId: 'server-actions'` and `isLeader: true` for every server-side event, collapsing all server-fired events into one fake person and mislabeling anonymous actions (like `reaction_cast`) as leader activity. Fixed — `captureServerEvent(event, distinctId, properties?)` now takes a real `distinctId` per call (the actual `userId`, or `'anonymous-runner'` for routes reachable without auth), and `isLeader` is computed per call from real auth state rather than hardcoded.
 
 ## Adding a new event
 
-1. Server action/route: call `captureServerEvent('event_name', { ...properties })` after the mutation succeeds (see `app/actions.ts` for the pattern — capture goes after `revalidateAll()`, not before).
+1. Server action/route: call `captureServerEvent('event_name', distinctId, { ...properties })` after the mutation succeeds (see `app/actions.ts` for the pattern — capture goes after `revalidateAll()`, not before). Use the real `userId` from `requireAuth()`/`auth()` as `distinctId`, falling back to `'anonymous-runner'` for actions reachable without sign-in.
 2. Client component: call `captureClientEvent('event_name', { ...properties })`; it's a no-op until `initAnalytics()` has run (happens once, from `PostHogInit.tsx`).
 3. Keep properties to non-PII primitives (`string | number | boolean`) — that's the type `captureServerEvent`/`captureClientEvent` accept.
 4. Document the new event in the tables above.
