@@ -11,7 +11,7 @@ No code is written without an approved story. Every piece of work starts as a Gi
 1. **Story filed** — Goal, Background, Acceptance Criteria, Implementation Plan
 2. **Lou applies `ready-to-build`** — this is the only valid signal to start building. Claude never adds this label.
 3. **Branch created** — `story/N-short-slug` where N is the issue number
-4. **Build** — TDD for any `lib/*.ts` changes; UI components verified by running the app
+4. **Build** — TDD for any `lib/*.ts` changes; UI components verified by running the app. If the story has been sitting on `ready-to-build` for a while, do a quick "does this plan still match current `main`" sanity check before writing code — #172 (filed 2026-07-06, built 2026-08-02) had a plan that referenced a tour architecture #233 had since replaced, making part of the plan unnecessary and one AC moot. Caught by reading the current codebase, not by anything else in the process.
 5. **Self-review** — see checklist below
 6. **PR opened** — `closes #N` in the body; Lou reviews and merges
 
