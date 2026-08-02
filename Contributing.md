@@ -98,6 +98,8 @@ Local setup: copy `.env.test.example` to `.env.test` and fill in staging's `DATA
 
 Specs assert on the actual fixture content (workout names, leader names, category counts, race names) — no regex fallbacks, no silent no-ops when a locator comes back empty. If you add a spec, seed whatever it needs in `scripts/seed-e2e.ts` rather than reaching for a vague assertion.
 
+The seed script writes with raw SQL, which `fetchData`'s cache (`lib/db.ts`) has no way to know about — `e2e/auth.setup.ts` calls `app/api/e2e-revalidate` right after seeding to invalidate it explicitly. See CLAUDE.md's cache-invalidation guardrail if you're touching either file.
+
 ### CI
 
 `.github/workflows/ci.yml` is the first GitHub Actions workflow in this repo — runs `test:unit` and `test:e2e` on every PR, using `DATABASE_URL`, `PLAYWRIGHT_TEST_EMAIL`, `PLAYWRIGHT_TEST_PASSWORD`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, and `CLERK_SECRET_KEY` repo secrets (same values as local `.env.test`).
