@@ -45,6 +45,8 @@ Issues are tracked in **@foulox's Running Apps** GitHub Project (shared with tra
 
 **Label lifecycle:** `backlog` → `up-next` → `ready-to-build`
 
+A grooming session may move a story `backlog` → `up-next` itself once ACs and an implementation plan are finalized — that's just reflecting "grooming is done," not approving a build. Only `ready-to-build` is Lou's call; see the guardrail in CLAUDE.md.
+
 ---
 
 ## Epic tracking
