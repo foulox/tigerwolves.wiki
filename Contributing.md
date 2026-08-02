@@ -86,7 +86,19 @@ Before opening a PR:
 | Critical user flows | Playwright E2E tests in `e2e/` |
 
 Run unit tests: `npm run test:unit`
-Run E2E tests: `npm run test:e2e` (requires running dev server)
+Run E2E tests: `npm run test:e2e` — Playwright starts the dev server itself, no separate `npm run dev` needed.
+
+### E2E fixture data (#143)
+
+E2E tests run against known fixture rows, not whatever happens to be live. `scripts/seed-e2e.ts` wipes and reseeds the **staging** Neon branch before every run — via Playwright's `globalSetup`, locally and in CI alike. Treat staging as resettable at will; it's no longer stable demo content.
+
+Local setup: copy `.env.test.example` to `.env.test` and fill in staging's `DATABASE_URL` (Neon REST API pattern in CLAUDE.md) plus the Clerk test-leader creds. `.env.test` is gitignored and never touches `.env.local` (production).
+
+Specs assert on the actual fixture content (workout names, leader names, category counts, race names) — no regex fallbacks, no silent no-ops when a locator comes back empty. If you add a spec, seed whatever it needs in `scripts/seed-e2e.ts` rather than reaching for a vague assertion.
+
+### CI
+
+`.github/workflows/ci.yml` is the first GitHub Actions workflow in this repo — runs `test:unit` and `test:e2e` on every PR, using `DATABASE_URL`, `PLAYWRIGHT_TEST_EMAIL`, and `PLAYWRIGHT_TEST_PASSWORD` repo secrets (same staging values as local `.env.test`).
 
 ---
 
