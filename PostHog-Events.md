@@ -47,6 +47,8 @@ Fired from `app/actions.ts` / `app/api/vote/route.ts`, after the DB mutation suc
 | `race_flagged` | A race is flagged for a data issue (#238) | `raceId`, `isLeader: boolean` |
 | `race_verified` | A leader verifies a flagged race is correct (#238) | `raceId`, `isLeader: true` |
 | `race_fixed` | A leader edits a flagged race's fields to resolve it (#238) | `raceId`, `isLeader: true` |
+| `workout_flagged` | A workout is flagged for a data issue (#209) | `isLeader: boolean` |
+| `workout_fixed` | A leader edits a flagged workout's reason/distance-time/instructions to resolve it (#209) | `isLeader: true` |
 
 ## Client-side events
 
