@@ -24,7 +24,7 @@ Longer term: more running clubs, training-aware plans, and coach-athlete tools.
 
 ### Release 3 — Cleanup & Hardening (Epic #231)
 
-Before grooming Release 4's genericization stories, resolving a batch of small-but-real issues so that work starts from a clean state — plus one open question that should land before #108–111 get groomed, so they don't need re-grooming later.
+Before grooming Release 4's genericization stories, resolving a batch of small-but-real issues so that work starts from a clean state.
 
 | # | Item | Why it's here |
 |---|------|----------------|
@@ -46,8 +46,6 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 | #255 | Claude-assisted race verification & enrichment | Follow-on spawned by #238's build session 2026-07-31 — not yet groomed |
 | ~~#257~~ | ~~Track the two missing server events — workout deletion, feedback submission~~ | shipped 2026-08-01 (PR #258) — `workout_deleted` and `feedback_submitted` now fire; also documented the `race_*` events from #238 and fixed the stale #240 bug note on PostHog-Events, all in the same pass |
 
-**Open architecture question — runners who do both runs:** none of Release 4 (#108–111, #87) or Release 5 (#112–115) currently account for a runner who participates in more than one NBR run (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before grooming #108–111, not after.
-
 **#238 does not pull #165 forward — resolved 2026-07-28.** #238's grooming confirmed anonymous, no-login, aggregate-only submission (Lou: "i don't think we need to know it's sam"). #165 (login/approval-gated access) stays deferred to Release 4, justified purely by route/location privacy (see below) — #238 doesn't need it. #254 (in-app surveys, split from #238) still has its own open question about whether it needs login — same anonymity preference applies there by default until its grooming says otherwise.
 
 ---
@@ -66,7 +64,7 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 
 #### Release 4 — Run Series Foundation (Epic #102)
 **Goal:** Everything hardcoded to TigerWolves becomes per-run-series config.
-**Depends on:** DB Sprint (done). **Should wait on:** the Release 3 — Cleanup & Hardening batch above, and the multi-run-runner architecture question, so these stories are groomed against a complete picture instead of needing a second pass.
+**Depends on:** DB Sprint (done). **Should wait on:** the Release 3 — Cleanup & Hardening batch above, so these stories are groomed against a complete picture instead of needing a second pass.
 
 | # | Story |
 |---|-------|
@@ -90,6 +88,8 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 | #113 | Library governance — Draft to Run Library |
 | #114 | Cross-run workout browsing |
 | #115 | Run leader pitch tour |
+
+**Open architecture question — runners who do both runs:** moved here from #231 (2026-08-03) — not accounted for anywhere in this epic as currently scoped (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before this epic is groomed in detail, since it's the release where a runner could actually be in two runs at once.
 
 ---
 
