@@ -40,7 +40,7 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 | #259 | Review which CLAUDE.md/skill tasks should become GitHub Actions | Spawned by #143's grooming 2026-08-01, now that the repo has its first GitHub Actions workflow — not yet groomed (ACs are just "TBD") |
 | #234 | Make "How to use this" tour button easier to see | Was already milestone-assigned to Release 3 but missing from this table — added 2026-07-28. Once #233 (tour no longer auto-launches) shipped, this button became the only way anyone finds the tour, so its current low-contrast text-link styling isn't good enough anymore |
 | #241 | Surface popular/well-liked workouts during planning | Reactions data (already anonymous, already collected) currently never reaches leaders when they're deciding what to plan next — came out of #227 grooming, ruled out of PostHog scope as a product feature, not an analytics one. Leader-facing only (Plan tab), no runner-side auth implications |
-| #253 | Let runners explain why they reacted; leaders can see the notes | Filed 2026-07-28, added to Release 3 alongside #241 since it's a direct extension of the same leader-facing reactions surface. Key open question: reactions today are pure aggregate counters (no per-reaction record exists), so this needs a real data-model decision during grooming, not just a UI addition |
+| ~~#253~~ | ~~Let runners explain why they reacted; leaders can see the notes~~ | **Moved to Data Foundation Sprint 2026-08-03** — grew into Epic #267 (Runner Comments) with child stories #253/#268/#269/#270, big enough to warrant its own milestone rather than living inside Release 3's cleanup batch. See below. |
 | ~~#238~~ | ~~Runner-added races with priority classification (A/B/C)~~ | shipped 2026-07-31 (PR #256) — add-a-race, tap-to-tag Target/Tune-Up/Fun priority (KV tally, mirrors `lib/votes.ts`), flag→verify/fix flow. Migration applied to preview/staging/production. Spawned #255 (Claude-assisted verification) as a follow-on and resolved #172's header icon count via its design work |
 | #254 | In-app workout preference surveys | Split from #238 2026-07-28 — structurally different data shape/purpose (general preference survey, not tied to race data). Not yet groomed: recurring vs. one-off, who sees results, anonymous vs. login, question format |
 | #255 | Claude-assisted race verification & enrichment | Follow-on spawned by #238's build session 2026-07-31 — not yet groomed |
@@ -49,6 +49,18 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 **Open architecture question — runners who do both runs:** none of Release 4 (#108–111, #87) or Release 5 (#112–115) currently account for a runner who participates in more than one NBR run (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before grooming #108–111, not after.
 
 **#238 does not pull #165 forward — resolved 2026-07-28.** #238's grooming confirmed anonymous, no-login, aggregate-only submission (Lou: "i don't think we need to know it's sam"). #165 (login/approval-gated access) stays deferred to Release 4, justified purely by route/location privacy (see below) — #238 doesn't need it. #254 (in-app surveys, split from #238) still has its own open question about whether it needs login — same anonymity preference applies there by default until its grooming says otherwise.
+
+---
+
+#### Data Foundation Sprint (Epic #271, Epic #267)
+**Goal:** Two structurally-similar efforts — the workout library's data model and runner feedback's data model — split out from Release 3's cleanup batch into their own milestone 2026-08-03, since both grew past "small cleanup item" scope.
+
+| # | Item | Why it's here |
+|---|------|----------------|
+| #271 | Epic: Workout Data Model Rebuild — Structured Family/Variant/Segments | Filed 2026-08-03 during #146 grooming — replaces prose-based `instructions`/`variation` with a normalized `workout_families` → `workout_variants` → `workout_segments` schema plus a semantic layer definition. Motivated directly by #146's turnaround audit (0 of 51 workouts had turnaround set; only 13 of 51 auto-parseable; found `computeTurnaround` reads the wrong field, and 4 rows have label-only `variation` text that breaks posted content) and by #6 (closed) already finding this exact bug class in July, fixed only by hand in the sheet, which didn't survive the Postgres migration. 7 sequenced stories, broken out as issues same day. |
+| #267 | Epic: Runner Comments | Filed 2026-08-03 — was tracked under Release 3 via child story #253 alone; moved here once the full epic (#253 foundation → #269 inbox → #268 badges → #270 categorization) made clear this is its own real data-model effort (`reaction_comments`/`comment_archives` tables), not a small Release 3 addition. Companion to #241 (stays in Release 3) — neither blocks the other. |
+
+**Sequencing note:** both epics are motivated by the same instinct — get the underlying data structurally right before Release 4 multiplies how much workout and feedback data exists across more runs. Not formally sequenced against each other yet.
 
 ---
 
