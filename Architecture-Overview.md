@@ -66,6 +66,8 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 |------|---------|
 | `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly |
 | `lib/data.ts` | TypeScript types, constants (`RUN_LEADERS`, workout categories) |
+| `lib/schema-semantics.yml` | Human-readable description + implicit business rules for every table/field in the workout schema (`run_groups`, `workout_families`, `workout_variants`, `routes`) — the single source of truth for what a column *means*, not just its SQL type. Read by `lib/schemaSemantics.ts`; enforced to stay complete by `__tests__/schemaSemantics.test.ts` against `scripts/migrate.sql` (#273) |
+| `lib/schemaSemantics.ts` | `fieldDescription(table, field)` — reads `lib/schema-semantics.yml` at runtime, throws on an unknown table/field. Used anywhere prose needs to reason about what a workout field means (currently `app/api/workout/infer/route.ts`'s AI prompt) instead of hand-copying descriptions |
 | `lib/postBuilder.ts` | Pure functions: `buildPost`, `computeTurnaround`, interval parsers |
 | `lib/workoutForm.ts` | Shared UI constants for add/edit forms |
 | `lib/votes.ts` | Reaction/vote counting against `@vercel/kv` (Upstash Redis) |
@@ -163,7 +165,9 @@ The schedule suggests a workout type by week-of-month:
 
 ## AI-assisted workout metadata
 
-`app/api/workout/infer/route.ts` calls Claude (`claude-sonnet-4-6`, via `@anthropic-ai/sdk`) to help fill out the harder fields on the "add workout" form — distance/time, energy system, HR zone, RPE, which race types and training phases the workout fits, and a short coaching note — from just the workout's name, category, type, and instructions. Auth-gated (401 without a Clerk session), returns parsed JSON matching the `InferredFields` type. This is a convenience for the leader filling out the form, not something that runs automatically or without a human in the loop — the inferred fields land in the form for the leader to review/edit before saving, same as anything else they'd type in by hand.
+`app/api/workout/infer/route.ts` calls Claude (`claude-sonnet-4-6`, via `@anthropic-ai/sdk`) to help fill out the harder fields on the "add workout" form, from just the workout's name, category, type, and instructions. Auth-gated (401 without a Clerk session), returns parsed JSON matching the `InferredFields` type. This is a convenience for the leader filling out the form, not something that runs automatically or without a human in the loop — the inferred fields land in the form for the leader to review/edit before saving, same as anything else they'd type in by hand.
+
+The prompt sent to Claude pulls its field-by-field descriptions from `lib/schema-semantics.yml` via `lib/schemaSemantics.ts`'s `fieldDescription()`, rather than hardcoding them inline — see that file for what each field actually means and what implicit business rules govern it. This keeps field meaning defined in one place instead of re-guessed independently by every reader (#273).
 
 ---
 
