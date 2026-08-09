@@ -58,18 +58,26 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 **Migrated from Google Sheets (#85, 2026-07-03):** the app used to read/write via a Google Apps Script JSON endpoint across two spreadsheets. That path was fully replaced in #85, and the Apps Script/Sheets glue itself was removed entirely in #86 — there is no Sheets code left in the live app. See [DB Migration Plan](DB-Migration-Plan) for the migration history and [ADR-003 amendment](Architecture-Decisions#adr-003-amendment-2026-07-03--prisma-was-never-adopted) for why the actual implementation (raw SQL) differs from what was originally planned (Prisma, a fully normalized schema).
 
+**Workout write path is currently split mid-migration (epic #271, story #274, 2026-08-09):** `AddWorkoutForm` writes new workouts into `workout_families` / `workout_variants` (the new relational schema from #272/#273), not the legacy `workouts` table — via `dbInsertWorkoutVariant` in `lib/db.ts`. Every read (`fetchData`, Library, Schedule, `buildPost`) still reads only from the legacy `workouts` table, unchanged, until #276/#277 rewire reads onto the new schema. Two concrete consequences until then:
+- **A workout created after #274 shipped is invisible in the app** — it's in the DB but nothing reads it yet.
+- **Editing is blocked for every existing workout** — `EditWorkoutForm` shows a static "not available yet" message instead of a form, for all ~51 pre-#274 workouts, since none has a `workout_variants` row until #275's AI-assisted backfill runs. `dbUpdateWorkoutVariant` exists in `lib/db.ts` for #276+ to wire up, but has no caller yet.
+
+`app/actions.ts`'s `addWorkout` and `updateWorkout` reflect this split: `addWorkout` now calls `dbInsertWorkoutVariant`; `updateWorkout` (writing `dbUpdateWorkout`, the legacy path) is currently unused since `EditWorkoutForm` no longer calls it — left in place rather than deleted, since #276 is expected to need an update path again soon.
+
 ---
 
 ## Key files
 
 | File | Purpose |
 |------|---------|
-| `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly |
-| `lib/data.ts` | TypeScript types, constants (`RUN_LEADERS`, workout categories) |
+| `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly. Also `fetchRunGroups`, `dbInsertWorkoutVariant`, `dbUpdateWorkoutVariant` (#274) — the new-schema write path, additive alongside the legacy `dbInsertWorkout`/`dbUpdateWorkout` |
+| `lib/data.ts` | TypeScript types, constants (`RUN_LEADERS`, workout categories, `RunGroup` type) |
 | `lib/schema-semantics.yml` | Human-readable description + implicit business rules for every table/field in the workout schema (`run_groups`, `workout_families`, `workout_variants`, `routes`) — the single source of truth for what a column *means*, not just its SQL type. Read by `lib/schemaSemantics.ts`; enforced to stay complete by `__tests__/schemaSemantics.test.ts` against `scripts/migrate.sql` (#273) |
 | `lib/schemaSemantics.ts` | `fieldDescription(table, field)` — reads `lib/schema-semantics.yml` at runtime, throws on an unknown table/field. Used anywhere prose needs to reason about what a workout field means (currently `app/api/workout/infer/route.ts`'s AI prompt) instead of hand-copying descriptions |
+| `lib/workoutInference.ts` | `InferredFieldsSchema` (Zod) + `parseInferredFields()` — validates the AI's JSON reply from `app/api/workout/infer/route.ts` instead of a raw `JSON.parse()` (#274) |
+| `lib/workoutVariant.ts` | `WorkoutVariantInputSchema` (Zod) + `buildWorkoutVariantInput()` — validates/shapes `AddWorkoutForm`'s submitted `FormData` before it reaches `dbInsertWorkoutVariant`; enforces `category`/`type` against `lib/workoutForm.ts`'s known values (#271's "zod enum on write path" decision for `workout_families.type`) |
 | `lib/postBuilder.ts` | Pure functions: `buildPost`, `computeTurnaround`, interval parsers |
-| `lib/workoutForm.ts` | Shared UI constants for add/edit forms |
+| `lib/workoutForm.ts` | Shared UI constants for add/edit forms — `FORM_CATEGORIES`/`FORM_TYPES` are `as const` so `lib/workoutVariant.ts` can build a Zod enum from them |
 | `lib/votes.ts` | Reaction/vote counting against `@vercel/kv` (Upstash Redis) |
 | `lib/raceTags.ts` | Race priority tally (Target/Tune-Up/Fun) against `@vercel/kv` — same pattern as `lib/votes.ts` |
 | `lib/analytics.ts` / `lib/analyticsClient.ts` | Server/client PostHog capture helpers — split into two files because `posthog-node` can't bundle into client components without breaking the browser build. Full event list: [PostHog Events](PostHog-Events) |
@@ -165,9 +173,11 @@ The schedule suggests a workout type by week-of-month:
 
 ## AI-assisted workout metadata
 
-`app/api/workout/infer/route.ts` calls Claude (`claude-sonnet-4-6`, via `@anthropic-ai/sdk`) to help fill out the harder fields on the "add workout" form, from just the workout's name, category, type, and instructions. Auth-gated (401 without a Clerk session), returns parsed JSON matching the `InferredFields` type. This is a convenience for the leader filling out the form, not something that runs automatically or without a human in the loop — the inferred fields land in the form for the leader to review/edit before saving, same as anything else they'd type in by hand.
+`app/api/workout/infer/route.ts` calls Claude (`claude-sonnet-4-6`, via `@anthropic-ai/sdk`) to help fill out the harder fields on the "add workout" form, from just the workout's name, category, type, instructions, and (since #274) the selected run group's `venue`. Auth-gated (401 without a Clerk session), returns JSON parsed and validated by `lib/workoutInference.ts`'s `InferredFieldsSchema` (Zod) — replacing a raw `JSON.parse()` (#274). This is a convenience for the leader filling out the form, not something that runs automatically or without a human in the loop — the inferred fields land in the form for the leader to review/edit before saving, same as anything else they'd type in by hand.
 
 The prompt sent to Claude pulls its field-by-field descriptions from `lib/schema-semantics.yml` via `lib/schemaSemantics.ts`'s `fieldDescription()`, rather than hardcoding them inline — see that file for what each field actually means and what implicit business rules govern it. This keeps field meaning defined in one place instead of re-guessed independently by every reader (#273).
+
+**Turnaround suggestion (#274):** the same call also suggests `hasTurnaround` (boolean) and `turnaround` (text, e.g. "After the 2nd 5-min tempo rep") from the workout's `instructions` and the run group's `venue` — track venues default toward no turnaround, but the model weighs the instructions themselves too, since road workouts can legitimately have `hasTurnaround = false`. Both land pre-filled on `AddWorkoutForm`'s review step as an editable toggle + text field, same "AI drafts, human confirms" pattern as everything else here.
 
 ---
 
@@ -183,3 +193,5 @@ The prompt sent to Claude pulls its field-by-field descriptions from `lib/schema
 ## Multi-run future
 
 Currently everything is hardcoded to TigerWolves (location, leaders, Heylo template). Release 3 introduces a `RunSeries` entity that makes all of this configurable per run group. See [Release Roadmap](Release-Roadmap) and [ADR-001](Architecture-Decisions).
+
+**Epic #271 is the schema half of that work, in progress as of 2026-08-09.** `run_groups` exists as a real table (#272) with one seeded row — `TigerWolves` (`venue: 'road'`, `default_location: 'Tom Stofka Garden, aka "Da Bins"'`) — inserted idempotently by `scripts/migrate.sql` (#274), since #272 created the table without seeding it. `AddWorkoutForm` now has a run-group picker (chips built from `fetchRunGroups()`, plus a "Global" option mapping to `run_group_id = NULL`); it auto-selects the sole group when only one exists, same as today. Nothing yet uses `run_groups.venue`/`default_location` for anything other than the AI turnaround prompt's context (above) — Heylo template/location text is still hardcoded in `lib/postBuilder.ts`, unchanged by #274.
