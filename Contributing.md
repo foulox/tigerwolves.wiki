@@ -121,6 +121,19 @@ After opening a PR touching more than one file, run `/review` in Claude before m
 
 ---
 
+## PR test plan: split Claude's tests from Lou's
+
+Every PR's Test plan section must be two clearly labeled subsections, not one merged checklist:
+
+- **`### Verified by Claude (automated)`** — `tsc`, lint, unit tests, e2e tests, Preview health checks. Checked off, with results.
+- **`### Please verify manually (Lou)`** — a checklist of specific screens/flows to click through as a signed-in leader on the Preview URL. **Left unchecked.** This is an independent second confirmation, not a duplicate of e2e coverage — write it even when e2e already covers the same flow, and even if Claude also did a live Preview pass itself (e.g. via Playwright with the test-leader account). Only skip this section for changes with no user-facing surface (pure refactor, docs-only).
+
+`.github/PULL_REQUEST_TEMPLATE.md` has the skeleton — use it as the starting structure for `gh pr create --body-file`, don't freehand a single list.
+
+**Why this is called out explicitly, not left implicit:** this exact split existed in early PRs (#204, #211, #232) and silently disappeared for about a month (#235 through #285) because it was only ever established via an in-conversation instruction, never written down anywhere persistent — so it evaporated the moment a new session started. Discovered and fixed on #286 (2026-08-19). A convention that only lives in one conversation's context is not a convention.
+
+---
+
 ## Never commit directly to main
 
 All code changes go through a PR. `CLAUDE.md` updates are the only exception.
