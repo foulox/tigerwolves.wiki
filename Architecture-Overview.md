@@ -90,7 +90,6 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `components/OnboardingTour.tsx` | Onboarding tour, powered by `driver.js` |
 | `components/WhatsNewOverlay.tsx` | Hand-rolled changelog overlay, version-gated via `localStorage` |
 | `scripts/migrate.sql` | Neon schema definition |
-| `scripts/seed.ts` | One-time ETL from Google Sheets into Neon, kept as a historical record of the migration — not part of the live app (retired: guarded to throw immediately, since `SHEETS_URL` no longer exists) |
 | `instrumentation.ts` / `instrumentation-client.ts` / `sentry.server.config.ts` / `sentry.edge.config.ts` / `app/global-error.tsx` | Sentry wiring, scaffolded by hand (`@sentry/wizard` needs an interactive TTY/browser login, unavailable in an agent session) |
 | `proxy.ts` | Clerk middleware (renamed from `middleware.ts` to avoid Next.js 16 warning); hardcodes `signInUrl: '/sign-in'` (see ADR-005) |
 

@@ -8,7 +8,7 @@ How to get TigerWolves running on your machine.
 
 - Node.js 18+
 - A GitHub account with access to `foulox/tigerwolves`
-- A Neon Postgres connection string (ask Lou for the dev `DATABASE_URL`, or provision your own free Neon project and run `scripts/migrate.sql` + `scripts/seed.ts`)
+- A Neon Postgres connection string (ask Lou for the dev `DATABASE_URL`, or provision your own free Neon project and run `scripts/migrate.sql` against it — this gives you the schema, not sample data; there is no working local-seed script, see below)
 - A Clerk account (or use the existing dev instance keys — ask Lou)
 
 ---
@@ -71,4 +71,4 @@ E2E tests require a running local server (`npm run dev`) and test against it. Se
 
 ## Updating the database schema
 
-Schema lives in `scripts/migrate.sql`. Run it against your Neon branch after any change, then re-run `scripts/seed.ts` if you need fresh data.
+Schema lives in `scripts/migrate.sql`. Run it against your Neon branch after any change. There is no working script for seeding sample data on a personal branch — `scripts/seed.ts` (the original one-time Google Sheets ETL) was deleted in #278; it had been permanently inert since #86 removed `SHEETS_URL`, and `scripts/seed-e2e.ts` refuses to run against anything but the shared staging Neon branch. Ask Lou for the dev `DATABASE_URL` if you need real data to work against.
