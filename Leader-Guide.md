@@ -25,16 +25,17 @@ No password transfer happens between Clerk instances if the app's auth setup eve
 
 ## Navigating the app
 
-The app has a bottom navigation bar with four tabs:
+The app has a bottom navigation bar:
 
 | Tab | Who can see it | What it's for |
 |-----|---------------|---------------|
 | **Schedule** | Everyone | Upcoming Tuesdays, plus scrollable past weeks (muted) — leader, workout type, workout name |
 | **Plan** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
+| **All Runs** | Everyone | Public NBR schedule — all 24 active runs across every day of the week, filterable by time of day and category. Hardcoded from northbrooklynrunners.org/nbr-schedule; no auth required. |
 | **Library** | Everyone (leaders can edit) | Browse, add, edit, and delete workouts |
 | **Races** | Everyone | Upcoming races with countdowns; anyone can add a race and tag their own priority for it (Target/Tune-Up/Fun) — see below |
 
-The **Plan** tab only appears after you sign in — visitors see three tabs, leaders see four.
+The **Plan** tab only appears after you sign in — visitors see five tabs, leaders see six.
 
 The **Admin** page is not in the bottom nav. Access it directly at [tigerwolves.foulox.me/admin](https://tigerwolves.foulox.me/admin). It's for structural changes to the workout library (regrouping workouts into families) and is intended for leaders only.
 

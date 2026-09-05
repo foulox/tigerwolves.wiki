@@ -97,9 +97,9 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 ## Auth model
 
-- **Visitors** — read-only access to Schedule, Library, Races. No sign-in required.
+- **Visitors** — read-only access to Schedule, All Runs, Library, Races. No sign-in required.
 - **Leaders** — sign in via `/sign-in` (custom in-app page, not Clerk's Account Portal — see ADR-005). Plan tab appears after sign-in.
-- `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/library`, `/races`, `/sign-in(.*)`, `/sign-up(.*)`.
+- `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/all-runs`, `/library`, `/races`, `/sign-in(.*)`, `/sign-up(.*)`.
 - Server components call `auth()` from `@clerk/nextjs/server`, pass `isLeader={!!userId}` down as props. Client components read reactive auth state via `useAuth()` (e.g. `BottomNav` shows/hides the Plan tab).
 - `HeaderAuth` (Schedule page) shows a "Sign in" link for visitors, `<UserButton />` for leaders. `LeaderBadge` (also a `UserButton`) appears top-right on Library and Races when signed in.
 - All write actions in `app/actions.ts` go through a shared `requireAuth()` helper that throws `Unauthorized` if no `userId`.
