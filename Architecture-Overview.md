@@ -100,12 +100,28 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 - **Visitors** — read-only access to Schedule, All Runs, Library, Races. No sign-in required.
 - **Leaders** — sign in via `/sign-in` (custom in-app page, not Clerk's Account Portal — see ADR-005). Plan tab appears after sign-in.
 - `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/all-runs`, `/library`, `/races`, `/sign-in(.*)`, `/sign-up(.*)`.
-- Server components call `auth()` from `@clerk/nextjs/server`, pass `isLeader={!!userId}` down as props. Client components read reactive auth state via `useAuth()` (e.g. `BottomNav` shows/hides the Plan tab).
+- Server components read the user via `currentUser()`/`auth()` from `@clerk/nextjs/server`, and pass `isLeader` (see below) down as props. Client components read reactive auth state via `useAuth()` (e.g. `BottomNav` shows/hides the Plan tab).
 - `HeaderAuth` (Schedule page) shows a "Sign in" link for visitors, `<UserButton />` for leaders. `LeaderBadge` (also a `UserButton`) appears top-right on Library and Races when signed in.
-- All write actions in `app/actions.ts` go through a shared `requireAuth()` helper that throws `Unauthorized` if no `userId`.
+- All write actions in `app/actions.ts` go through a shared `requireAuth()` helper that throws `Unauthorized` for any user without `publicMetadata.role === 'leader'`.
 - Clerk keys in `.env.local` (not committed) and Vercel environment variables.
 
-**Important:** `isLeader` is literally `!!userId` — there is no independent role or allowlist check anywhere in the code. Anyone with a valid session is treated as a leader with full write access. This is only safe because the **Production Clerk instance has Restricted mode enabled** (Configure → Protect → Restrictions) — self sign-up is disabled, so a session can only exist for someone Lou explicitly invited. **Restricted mode must stay on** for this security model to hold; if it's ever turned off, self-registered strangers would get full write access with no code-level gate to stop them. Worth hardening with a real role check if/when the app opens up to public participant accounts (see Release 2 in the [Release Roadmap](Release-Roadmap)).
+**Important — role-based gate (updated #309/#310):** Write access requires `publicMetadata.role === 'leader'` on the Clerk user — `isLeader` is `user?.publicMetadata?.role === 'leader'`, **not** `!!userId`. Both the Production and Development Clerk instances run in **Open mode** (anyone can sign up), so a valid session alone is *not* enough — the role assignment in Clerk is the only gate. To grant leader access, set `publicMetadata: { role: 'leader' }` on the Clerk user. **Never remove or bypass the `publicMetadata.role` check in `requireAuth()`** — it's the only thing preventing a self-signed-up account from getting write access.
+
+**Which run a leader manages (#310):** identity → run is resolved by `getLeaderRun(clerkUserId)`, which joins `run_leaders → runs` on `clerk_user_id`. A leader is only recognized for a run if a `run_leaders` row carries their exact Clerk id. Adding a leader (`addRunLeaderByEmail`) looks the email up via the Clerk backend API and stores the resolved `clerk_user_id` at add-time; an unrecognized email is rejected.
+
+### Testing the leader experience on Preview deployments (Clerk instance mismatch)
+
+Vercel **Preview** deployments authenticate against the **Development/test** Clerk instance (`pk_test_…`); **Production** uses the **Production** instance (`pk_live_…`). They're separate instances, so **the same person has a different `user_…` id in each** (and may even have more than one dev-instance account across browsers).
+
+Because leader identity is matched by `clerk_user_id` (above), and a Preview Neon branch is a **copy of production** (so it holds *production* Clerk ids), signing into a Preview URL as a leader bounces you back to the Schedule page — `/run-config` and other leader surfaces redirect because `getLeaderRun(your-dev-instance-id)` finds no matching row. This is **not** a code bug; production works because its data and its auth are both the production instance.
+
+To click through the leader experience on a Preview URL:
+1. Sign in on the Preview URL, open the browser console, run `window.Clerk.user.id` — that's your dev-instance id.
+2. Point a `run_leaders` row on that Preview Neon branch at it:
+   `UPDATE run_leaders SET clerk_user_id = '<dev-id>' WHERE run_id = '…' AND name = '…';`
+   (Fetch the Preview branch connection string via the Neon REST API — see [Local Setup](Local-Setup) / CLAUDE.md.)
+
+This link is Preview-branch-only and resets whenever the branch is recreated.
 
 ---
 
