@@ -23,6 +23,7 @@ NBR runs 2-3 runs most days of the week: MMER (Monday), TigerWolves (Tuesday), M
 - [Local Setup](Local-Setup) — clone, env vars, running locally
 - [Contributing](Contributing) — branching, story workflow, PR checklist
 - [Architecture Decisions](Architecture-Decisions) — ADRs and key technical choices
+- [Onboarding a New Run](Onboarding-a-New-Run) — end-to-end runbook for adding a new NBR run (and where the tooling gaps are)
 - [DB Migration Plan](DB-Migration-Plan) — strategy for moving from Google Sheets to Postgres
 - [PostHog Events](PostHog-Events) — what analytics events are tracked and why
 - [Release Roadmap](Release-Roadmap) — current sprint state and upcoming releases (issue-level)
