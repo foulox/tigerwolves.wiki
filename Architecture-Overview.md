@@ -95,13 +95,28 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 ---
 
+## Entry routing & navigation (R4a #332, part of #311)
+
+The runner-experience redesign (R1–R4, epic #311) flipped the home surface from a single hardcoded Schedule page to a personalized, role-aware model. As of R4a (#332):
+
+- **`/` is a pure router, not a page** (`app/page.tsx`). It reads auth + follow count and redirects; the decision is the dependency-free helper `entryTarget(isSignedIn, followCount)` in `lib/entryRouting.ts`:
+  - logged out → `/all-runs`
+  - signed in, 0 follows → `/all-runs` (the first-login picker prompt)
+  - signed in, ≥1 follow → `/my-week`
+  - `/` stays a **public** route so the logged-out branch can run before `auth.protect()` would bounce it.
+- **My Week (`/my-week`)** is the home for followers — a cross-run feed over the runs a user follows (`runner_follows`), assembled by `getMyWeek` (#331). Auth-required.
+- **Per-run pages (`/runs/[id]`)** are the run-scoped schedule (#329) — the old `/` Schedule page retired into these. Anyone can read; only the owning leader (matched via `getLeaderRun`) sees edit affordances. Signed-in users get a follow toggle.
+- **All Runs (`/all-runs`)** is the real, personalized run directory + join/leave (#330).
+- **Leader auto-follow (#332):** on `/my-week` load, a leader idempotently self-follows the run they lead (`ensureLeaderSelfFollow` in `lib/db.ts` — `INSERT … ON CONFLICT DO NOTHING`, a write-on-load mirroring `generateScheduleHorizon`'s precedent), so their run always appears without manually joining.
+- **Unified `BottomNav`** — one nav for everyone: **My Week · Plan *(leader-only)* · All Runs · Library · Races · Roadmap.** The standalone Schedule tab is gone. The `/runner` prototype and its separate `RunnerNav` were fully removed. The **Plan tab is gated on the server-computed `isLeader` prop** (threaded from `app/layout.tsx` → `ConditionalBottomNav` → `BottomNav`), **not** client `useAuth()`/`isSignedIn` — a signed-in runner must not see Plan.
+
 ## Auth model
 
-- **Visitors** — read-only access to Schedule, All Runs, Library, Races. No sign-in required.
-- **Leaders** — sign in via `/sign-in` (custom in-app page, not Clerk's Account Portal — see ADR-005). Plan tab appears after sign-in.
-- `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/all-runs`, `/library`, `/races`, `/sign-in(.*)`, `/sign-up(.*)`.
-- Server components read the user via `currentUser()`/`auth()` from `@clerk/nextjs/server`, and pass `isLeader` (see below) down as props. Client components read reactive auth state via `useAuth()` (e.g. `BottomNav` shows/hides the Plan tab).
-- `HeaderAuth` (Schedule page) shows a "Sign in" link for visitors, `<UserButton />` for leaders. `LeaderBadge` (also a `UserButton`) appears top-right on Library and Races when signed in.
+- **Visitors** — read-only access to All Runs, per-run schedule pages (`/runs/[id]`), Library, Races, Roadmap. No sign-in required.
+- **Leaders** — sign in via `/sign-in` (custom in-app page, not Clerk's Account Portal — see ADR-005). The Plan tab appears only for `role === 'leader'` (role-gated on the server, not merely signed-in — see Entry routing & navigation above).
+- `proxy.ts` uses `clerkMiddleware` + `createRouteMatcher`; public routes (no auth required): `/`, `/all-runs`, `/library`, `/races`, `/roadmap(.*)`, `/runs(.*)`, `/sign-in(.*)`, `/sign-up(.*)`, `/api/vote`, `/api/e2e-revalidate`, `/api/preview-seed`. **`/my-week` is deliberately NOT public** (auth-required home).
+- Server components read the user via `currentUser()`/`auth()` from `@clerk/nextjs/server`, and pass `isLeader` (see below) down as props. `isLeader` is computed once in `app/layout.tsx` and threaded to `BottomNav` — the Plan tab is gated on that server value, not on client `useAuth()`.
+- `HeaderAuth` shows a "Sign in" link for visitors, `<UserButton />` for leaders. `LeaderBadge` (also a `UserButton`) appears top-right on Library and Races when signed in.
 - All write actions in `app/actions.ts` go through a shared `requireAuth()` helper that throws `Unauthorized` for any user without `publicMetadata.role === 'leader'`.
 - Clerk keys in `.env.local` (not committed) and Vercel environment variables.
 
@@ -113,7 +128,7 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 
 Vercel **Preview** deployments authenticate against the **Development/test** Clerk instance (`pk_test_…`); **Production** uses the **Production** instance (`pk_live_…`). They're separate instances, so **the same person has a different `user_…` id in each** (and may even have more than one dev-instance account across browsers).
 
-Because leader identity is matched by `clerk_user_id` (above), and a Preview Neon branch is a **copy of production** (so it holds *production* Clerk ids), signing into a Preview URL as a leader bounces you back to the Schedule page — `/run-config` and other leader surfaces redirect because `getLeaderRun(your-dev-instance-id)` finds no matching row. This is **not** a code bug; production works because its data and its auth are both the production instance.
+Because leader identity is matched by `clerk_user_id` (above), and a Preview Neon branch is a **copy of production** (so it holds *production* Clerk ids), signing into a Preview URL as a leader lands you on the runner home (My Week / All Runs) rather than any leader surface — `/run-config` and other leader surfaces redirect because `getLeaderRun(your-dev-instance-id)` finds no matching row. This is **not** a code bug; production works because its data and its auth are both the production instance.
 
 To click through the leader experience on a Preview URL:
 1. Sign in on the Preview URL, open the browser console, run `window.Clerk.user.id` — that's your dev-instance id.
