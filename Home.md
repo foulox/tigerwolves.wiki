@@ -14,6 +14,7 @@ NBR runs 2-3 runs most days of the week: MMER (Monday), TigerWolves (Tuesday), M
 
 ## For Run Leaders
 
+- [For New Run Leaders](For-New-Run-Leaders) — thinking about bringing your run on? Try the app and see how setup works
 - [How to Use the App](Leader-Guide) — planning a workout, generating the Heylo post, managing the library
 - [Product Roadmap](Product-Roadmap) — where the app is going and known current limitations
 
