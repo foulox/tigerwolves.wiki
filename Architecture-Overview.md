@@ -40,6 +40,43 @@ These don't show up in the Stack table above because they're scoped to one speci
 
 ---
 
+## Environments & databases
+
+The app runs across three distinct environments, each with its own Neon database branch. These have different durability contracts — do not treat them as interchangeable.
+
+| Environment | URL | Neon branch | Host prefix | Purpose |
+|---|---|---|---|---|
+| **Production** | `tigerwolves.foulox.me` | `br-square-river-atjn0mzq` | (production endpoint) | Live club data |
+| **E2E / CI wipe** | `preview/staging` Vercel alias | `br-tiny-darkness-at3q6q1y` | `ep-fragrant-sunset` | Wiped and reseeded on every `npm run test:e2e` run |
+| **Durable demo** | `demo.tigerwolves.foulox.me` | `br-little-rice-at9l08ja` | `ep-ancient-math-atvtz5p9` | Stable demo content, copy-on-write from production |
+
+### How the demo deployment reads the durable demo branch
+
+The `staging` git branch deploys to Vercel and serves both `tigerwolves-git-staging-fouloxs-projects.vercel.app` and `demo.tigerwolves.foulox.me`. By default, Vercel's Neon integration would auto-provision a `preview/staging` branch connection — which is the E2E-wipe branch. To override this, a `gitBranch=staging`-scoped `DATABASE_URL` env var is set explicitly in Vercel, pointing at the `demo-data` branch (`br-little-rice-at9l08ja`). This override takes precedence over the integration's automatic resolution.
+
+**Do not delete this override** — removing it would silently redirect the demo deployment to the E2E-wipe database, which is destroyed on every CI run.
+
+### Demo login and leader-link
+
+The demo account is `foulox+demo@gmail.com`, a real Clerk dev-instance account. It has a `run_leaders` row in the demo database that grants leader access to the TigerWolves run, plus a self-follow so the run appears on its home screen.
+
+**This link is not in production.** Whenever `demo-data` is reset from production, the `run_leaders` row and self-follow are dropped. Re-apply them by running:
+
+```bash
+DATABASE_URL=<demo-data-connection-string> \
+NEON_API_KEY=<key> \
+CLERK_SECRET_KEY=<dev-instance-key> \
+npx tsx scripts/refresh-demo.ts
+```
+
+`scripts/refresh-demo.ts` is host-guarded — it refuses to run against any database other than `ep-ancient-math-atvtz5p9`, then re-inserts the leader row + self-follow, and finally hits the demo app's revalidate endpoint to flush the Next.js cache.
+
+### Keeping `staging` in sync with `main`
+
+`.github/workflows/ff-staging.yml` auto fast-forwards the `staging` branch to `main` on every push to `main` (force=false — a diverged `staging` fails the workflow red rather than silently overwriting). This ensures the demo deployment stays current without manual branch management.
+
+---
+
 ## Data flow
 
 ```
