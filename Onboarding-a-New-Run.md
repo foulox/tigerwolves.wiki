@@ -15,9 +15,9 @@ A run is not one row — it's a small constellation of tables:
 
 | Table | Role | Key columns |
 |---|---|---|
-| `run_groups` | Scopes the workout library | `id`, `name`, `venue`, `default_location` |
+| `run_groups` | Groups a run's *owned* workouts. **Dormant for library visibility since #347** (see callout below) | `id`, `name`, `venue`, `default_location` |
 | `runs` | The run's identity + Heylo-post template | `id` (slug), `name`, `emoji`, `day_of_week`, `meeting_time`, `meeting_location`, `post_header`, `closing_notes`, `leader_intro`, `kind`, `workout_types`, `run_group_id`, `cycle_mode`, `cycle` |
-| `workout_families` / `workout_variants` | The run's workout library | `run_group_id` on the family scopes ownership (`NULL` = global) |
+| `workout_families` / `workout_variants` | The **shared** workout library | `category` **drives what a run sees**; `type`; `map_link` (route URL); `run_group_id` records ownership only (`NULL` = global) |
 | `run_leaders` | Who leads, rotation order, availability | `run_id`, `name`, `sort_order`, `clerk_user_id`, `email`, `away_periods`, `active` |
 | `runner_follows` | Which runners follow the run | `(clerk_user_id, run_id)` |
 | `schedule` | Per-run dated entries | composite PK `(date, run_id)`; auto-generated |
@@ -27,19 +27,37 @@ Leadership is **run-scoped via `run_leaders.clerk_user_id`**, but the write-acce
 is `'leader'` (enforced by `requireAuth()`). The `run_leaders` row is what ties
 that leader to a specific run.
 
+> **⚠️ Library visibility model (#347) — read this before loading a run's workouts.**
+> The workout library is **one shared catalog**. `fetchWorkoutVariants` (`lib/db.ts`)
+> returns *all* families/variants with **no `run_group_id` filter** — the `runId`
+> param is informational only. What a given run sees is filtered **client-side by
+> `category`** in `LibraryClient`/`ScheduleClient`, via kind→category:
+> `Workout→Quality`, `Long→Long`, `Easy`/`Beginner-Friendly→Easy`, `Food→(none)`.
+>
+> **So to make a run's workouts appear in its picker, set each family's `category`
+> to the run's kind-category. `run_group_id` has no effect on visibility** — it only
+> records ownership (dormant since #347). Older docs/scripts that say "run_groups
+> scope the library" describe the pre-#347 model and are wrong.
+
 ## The sequence
 
 ### 1. `run_groups` row
-Create the group the workout library hangs off. SQL only — no UI.
+Create the group that *owns* the run's workouts. SQL only — no UI. (Ownership
+bookkeeping only; it does **not** scope library visibility — see the #347 callout.)
 
 ### 2. `runs` row
 The run's identity and its Heylo-post template (`post_header`, `leader_intro`,
-`closing_notes`, `warmup_description`). Set `run_group_id` to the group from
-step 1 so the library is scoped, and set the newer fields (`kind`,
-`workout_types`, `cycle_mode` / `cycle`) if the run uses type cadence.
+`closing_notes`, `warmup_description`). **Set `kind`** — that (via kind→category)
+is what makes the right workouts show in this run's picker. Also set
+`workout_types` + `cycle_mode` / `cycle` if the run uses type cadence. You *may*
+set `run_group_id` for ownership, but it has no effect on what the library shows.
 
 ### 3. Workout library
-`workout_families` + `workout_variants` tied to the `run_group_id` from step 1.
+`workout_families` + `workout_variants` with **`category` set to the run's
+kind-category** — that (not `run_group_id`) is what makes them visible in the
+run's picker. Route-based runs (Long/Easy) also need **`map_link`** (the route
+URL) on each family and `dist_time` on each variant, so the card renders
+"distance + View route ↗".
 
 > **Steps 1–3 are partly automated by `scripts/import-run.ts`** — edit its
 > `RUN_CONFIG` constant and run it once against **production**
@@ -73,10 +91,14 @@ access in-session.
 These are why onboarding is slow and error-prone, and what the tooling epic targets:
 
 - **No UI to create a `run_group` or `runs` row.** Raw SQL or a hand-edited script.
-- **`import-run.ts` is stale against the schema.** It upserts `runs` but leaves
-  **`runs.run_group_id` NULL** (so the run isn't linked to its own group), seeds
-  **no `run_leaders`**, and never sets `kind`, `workout_types`, `leader_intro`,
-  or `cycle`. Those must be patched in by hand after running it.
+- **`import-run.ts` is stale against the schema.** It seeds **no `run_leaders`**,
+  never sets `kind`, `workout_types`, `leader_intro`, or `cycle`, and **doesn't set
+  `map_link`** on families — so route-based runs (Long/Easy) import with no route
+  link. It also leaves `runs.run_group_id` NULL, which is now harmless (run_group
+  doesn't affect visibility post-#347), but the missing `kind`/`map_link` do matter.
+  Those must be patched in by hand after running it. (For a one-off bespoke load,
+  `scripts/load-mourning-doves.ts` is a worked example that sets `category` +
+  `map_link` + `dist_time` correctly.)
 - **No bulk roster import UI.** Seeding multiple leaders at once is SQL.
 - **Clerk role assignment is fully manual** and easy to forget — the symptom is a
   leader who can read everything but gets `Unauthorized` on every write.
