@@ -49,7 +49,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The Schedule, Library, and Races tabs work without signing in. Sign in with a Clerk test user to access the Plan tab.
+Open [http://localhost:3000](http://localhost:3000). The All Runs, Library, and Races tabs (and any run's Group Run page) work without signing in. Sign in with a Clerk test user to access the leader-only Schedule tab.
 
 ---
 

@@ -128,3 +128,5 @@ Two schema approaches were considered:
 - The label communicates the action (plan this week's run) rather than a generic CRUD operation
 - `WorkoutDetail` inside `PlanClient.tsx` retains its own "Edit" label to `/library/edit` — the two are now visually and semantically distinct
 
+**Superseded in part by #356 (2026-09-14):** the schedule card's planner-navigation label is now **"Edit schedule →"** (not "Plan week →"), and its target is `/schedule?week=N` (not `/plan?week=N`). The three-surface rename retired the leader "Plan" tab in favor of "Schedule", which made "Plan week →" ambiguous. Code identities in this ADR were also renamed: the per-run card `ScheduleCard.tsx` → `GroupRunCard.tsx`, and the leader authoring component `PlanClient.tsx` → `ScheduleClient.tsx`. The original decision (distinct label, shown to all users, survives the Clerk redirect) still holds; only the wording and route changed.
+

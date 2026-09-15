@@ -49,11 +49,11 @@ To sign out, tap your profile icon and select **Sign out**.
 
 ---
 
-## Planning a workout (Plan tab)
+## Planning a workout (Schedule tab)
 
-This is where you generate the weekly Heylo post. It's only visible after signing in.
+This is where you generate the weekly Heylo post. It's only visible after signing in. *(This tab was called "Plan" before #356 — it's now "Schedule", since it's literally where a leader sets the run's schedule.)*
 
-1. **Open the Plan tab** from the bottom nav
+1. **Open the Schedule tab** from the bottom nav
 2. You'll see the upcoming Tuesday's date and a suggested workout type (based on the week of the month)
 3. **Pick a workout** from the suggested list — tap a card to select it
 4. If the workout has variations (Standard + Longer), you can select up to two cards
@@ -66,7 +66,7 @@ For interval workouts, the app auto-calculates where runners should turn around 
 
 ### Overriding the workout type
 
-On the Plan page, tap the workout type chip to change it if you're running something different from the suggestion. The override saves to the schedule.
+On the Schedule tab, tap the workout type chip to change it if you're running something different from the suggestion. The override saves to the schedule.
 
 ---
 
@@ -108,17 +108,19 @@ Tap the trash 🗑 icon on any workout card. This is permanent — be sure befor
 
 ### Workout families (Standard + Longer)
 
-A workout can have a base version and one or more progressions. The **Progression** field (1, 2, 3…) determines order. When you select two variations on the Plan page, the post automatically formats them as Standard and Longer sections.
+A workout can have a base version and one or more progressions. The **Progression** field (1, 2, 3…) determines order. When you select two variations on the Schedule tab, the post automatically formats them as Standard and Longer sections.
 
 ---
 
-## The Schedule (Schedule tab)
+## The run's schedule (Group Run page)
+
+This is a run's own page (`/runs/[id]`) — reached from **All Runs** or **My Plan**, not a bottom-nav tab. *(In code this is the "Group Run page"; before #356 it was informally "the Schedule" — that name now belongs to the leader authoring tab above, so this display was renamed to avoid the collision. Its visible title is just the run's name.)*
 
 Shows upcoming Tuesdays with the assigned workout type, leader, and workout name. Leaders are shown in rotation order.
 
 The view opens scrolled to the next upcoming Tuesday ("NEXT UP"), with a sliver of the last past week peeking above to signal there's history. Scrolling up reveals the last 8 past weeks, styled muted/greyed-out to distinguish them from what's upcoming — this is a hard cap, not paginated; older history isn't shown. Reactions work on past weeks the same as upcoming ones.
 
-Changing *which* workout is scheduled for an upcoming week still only happens on the Plan page — the Schedule view itself doesn't let you re-pick a workout. Past weeks are different: since the run already happened, there's nothing to re-plan, but leaders get an **"Edit in library →"** button instead of "Plan week →" on past cards — it jumps straight to that workout's entry in the Library so you can fix its data (RPE, turnaround, instructions, etc.) if something was recorded wrong. That edit updates the shared library entry, so it's corrected everywhere that workout gets used again, not just retroactively for that one past week.
+Changing *which* workout is scheduled for an upcoming week still only happens on the Schedule tab — the Group Run page itself doesn't let you re-pick a workout (the owning leader gets an **"Edit schedule →"** link on upcoming cards that jumps to `/schedule?week=N`). Past weeks are different: since the run already happened, there's nothing to re-plan, but leaders get an **"Edit in library →"** button instead of "Edit schedule →" on past cards — it jumps straight to that workout's entry in the Library so you can fix its data (RPE, turnaround, instructions, etc.) if something was recorded wrong. That edit updates the shared library entry, so it's corrected everywhere that workout gets used again, not just retroactively for that one past week.
 
 > **Note:** The run leader roster and rotation order are currently hardcoded in the app's source code (`lib/data.ts`). If a leader joins or leaves, or the rotation order changes, a developer needs to update the code. Making the roster editable in the app is planned — see the [Product Roadmap](Product-Roadmap).
 

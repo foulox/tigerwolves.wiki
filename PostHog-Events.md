@@ -36,7 +36,7 @@ Fired from `app/actions.ts` / `app/api/vote/route.ts`, after the DB mutation suc
 
 | Event | Fired when | Properties |
 |---|---|---|
-| `schedule_workout_set` | A leader assigns a workout to a Tuesday on the Plan tab | — |
+| `schedule_workout_set` | A leader assigns a workout to a Tuesday on the Schedule tab (the leader authoring tab, was "Plan") | — |
 | `workouts_combined` | Admin regroups standalone workouts into a family | — |
 | `workout_added` | New workout or variation created in the Library | `isVariation: boolean` |
 | `workout_edited` | Existing workout updated | `turnaroundChanged: boolean` |

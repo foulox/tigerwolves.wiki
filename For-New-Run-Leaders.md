@@ -27,7 +27,7 @@ What to try, as a leader:
 3. Browse the **Library** and filter by type.
 4. Open **Run Settings** (the menu under your avatar) to see the post template, the rotation, and the run's details.
 
-Because a leader automatically follows their own run, you'll also see the run in **My Week** exactly the way one of your runners would.
+Because a leader automatically follows their own run, you'll also see the run in **My Plan** exactly the way one of your runners would.
 
 ## Getting your run set up
 
