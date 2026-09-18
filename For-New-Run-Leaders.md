@@ -57,6 +57,6 @@ We're building this to be smoother and more self-serve, so you can run the whole
 - **Editing every run detail** yourself (today a few fields are fixed after setup).
 - **Promoting your own co-leaders** in one tap (no manual step behind the scenes).
 - A **preview mode**: your run shows up as "coming soon" — visible but not yet joinable — so you can trial it fully before it opens to runners.
-- A **shared workout library by type**: choose Hills, and you instantly have every Hills workout other runs have built, and anything you add helps everyone.
+- **Deeper workout sharing between runs.** Today each run curates its **own** library ("Your run"), with an **"All runs"** view to browse and borrow anything other runs have built — the workouts you add stay yours by default. We're exploring smoother ways to share and adopt across runs from there.
 
 For now Lou handles the setup — but the goal is you, running your run, start to finish.
