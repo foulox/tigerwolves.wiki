@@ -31,8 +31,10 @@ that leader to a specific run.
 > Each run has its **own** library, scoped by `run_group_id`. `fetchWorkoutVariants(runId)`
 > (`lib/db.ts`) filters to the run's group; called with **no arg** it returns the full
 > shared catalog. The Library's **"Your run"** tab filters by `run_group_id`; **"All runs"**
-> is the escape hatch that browses everything. The Schedule picker is strictly scoped to
-> the run's own group (no escape hatch there). A run with **no** reconciled group (legacy
+> is the escape hatch that browses everything. The Schedule picker defaults to the run's
+> own library but, since #405, has its **own "All runs" toggle** — a one-time cross-run
+> *borrow* (schedule another run's workout for a single week without adopting it; no
+> `run_workouts` row, so it never joins the library or rotation). A run with **no** reconciled group (legacy
 > `run_group_id IS NULL`) falls back to the full catalog so its library is never empty.
 >
 > **So to make a run's workouts appear in its picker, set each family's `run_group_id`
