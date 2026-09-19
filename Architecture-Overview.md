@@ -52,7 +52,7 @@ The app runs across three distinct environments, each with its own Neon database
 
 ### How the demo deployment reads the durable demo branch
 
-The `staging` git branch deploys to Vercel and serves both `tigerwolves-git-staging-fouloxs-projects.vercel.app` and `demo.tigerwolves.foulox.me`. By default, Vercel's Neon integration would auto-provision a `preview/staging` branch connection — which is the E2E-wipe branch. To override this, a `gitBranch=staging`-scoped `DATABASE_URL` env var is set explicitly in Vercel, pointing at the `demo-data` branch (`br-little-rice-at9l08ja`). This override takes precedence over the integration's automatic resolution.
+The `staging` git branch deploys to Vercel and serves both `tigerwolves-git-staging-fouloxs-projects.vercel.app` and `demo.tigerwolves.foulox.me`. By default, Vercel's Neon integration would auto-provision a `preview/staging` branch connection — which is the E2E-wipe branch. To override this, a `gitBranch=staging`-scoped `DEMO_DATABASE_URL` env var is set explicitly in Vercel, pointing at the `demo-data` branch (`br-little-rice-at9l08ja`). `lib/db.ts` reads `DEMO_DATABASE_URL || DATABASE_URL`, so on the demo deploy `DEMO_DATABASE_URL` wins; everywhere else it's unset and the app reads its own `DATABASE_URL` (prod, or a per-PR isolated preview branch). `DEMO_DATABASE_URL` is a name the Neon integration never manages, so it can't be clobbered by the integration's automatic resolution (#376).
 
 **Do not delete this override** — removing it would silently redirect the demo deployment to the E2E-wipe database, which is destroyed on every CI run.
 
@@ -71,9 +71,20 @@ npx tsx scripts/refresh-demo.ts
 
 `scripts/refresh-demo.ts` is host-guarded — it refuses to run against any database other than `ep-ancient-math-atvtz5p9`, then re-inserts the leader row + self-follow, and finally hits the demo app's revalidate endpoint to flush the Next.js cache.
 
-### Keeping `staging` in sync with `main`
+### Keeping the demo in sync with `main`
 
-`.github/workflows/ff-staging.yml` auto fast-forwards the `staging` branch to `main` on every push to `main` (force=false — a diverged `staging` fails the workflow red rather than silently overwriting). This ensures the demo deployment stays current without manual branch management.
+The demo has two independent sync paths — **code** and **schema** — kept separate on purpose:
+
+- **Code** — `.github/workflows/ff-staging.yml` auto fast-forwards the `staging` branch to `main` on every push to `main` (force=false — a diverged `staging` fails the workflow red rather than silently overwriting), so the demo deployment runs current code without manual branch management.
+- **Schema** — `.github/workflows/sync-demo-schema.yml` applies the full merged migration set (`scripts/run-migrate.ts` — `migrate.sql` then every `migrate-*.sql`, in order) to the `demo-data` branch on every push to `main`. This is a lightweight, idempotent, **schema-only** apply — it never re-forks or wipes data. It is host-guarded to `ep-ancient-math` (`MIGRATE_ONLY_HOST`), so it can never touch production or the E2E-wipe branch, and it fails **red** if a migration errors or `NEON_API_KEY` is missing. Before #415 the schema had no auto-sync at all, so `demo-data` silently missed merged migrations (e.g. #404's `run_workouts` table) until someone re-ran `refresh-demo` by hand.
+
+`scripts/refresh-demo.ts` is now for **on-demand data resets only** (re-forking `demo-data` from production and re-linking the demo leader) — not schema upkeep, which is automatic.
+
+**Every migration must stay replay-safe.** `run-migrate.ts` has no migration-tracking table — it replays the whole set on every merge — so each statement must be idempotent (`IF NOT EXISTS`, `DROP CONSTRAINT IF EXISTS` then `ADD`, `WHERE NOT EXISTS` / `ON CONFLICT` seeds, constant `UPDATE`s). A non-idempotent migration turns the auto-sync red on the next merge.
+
+### Observability: which database is the demo reading?
+
+`GET /api/health` returns `{ dbHost, ok }` — the connected DB **host** only (never the connection secret), resolved with the same `DEMO_DATABASE_URL || DATABASE_URL` precedence as `lib/db.ts`. `sync-demo-schema.yml`'s `verify-demo-datasource` job hits `demo.tigerwolves.foulox.me/api/health` on each successful staging deployment and fails **red** if the demo isn't reading `demo-data` (host doesn't contain `ep-ancient-math`) — the loud catch for the #376 silent mis-point, where the demo served the wrong branch with nothing surfacing it.
 
 ---
 
