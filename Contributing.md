@@ -4,16 +4,68 @@ How work gets done on TigerWolves.
 
 ---
 
-## Story-first workflow
+## Superpowers-first workflow
 
-No code is written without an approved story. Every piece of work starts as a GitHub issue.
+No code is written without an approved story. Every piece of work runs through a superpowers-first pipeline — a sequence of skills and conventions that takes a raw idea through design, planning, review, and build without any step overrunning a context window or skipping Lou's gates.
 
-1. **Story filed** — Goal, Background, Acceptance Criteria, Implementation Plan
-2. **Lou applies `ready-to-build`** — this is the only valid signal to start building. Claude never adds this label.
-3. **Branch created** — `story/N-short-slug` where N is the issue number
-4. **Build** — TDD for any `lib/*.ts` changes; UI components verified by running the app. If the story has been sitting on `ready-to-build` for a while, do a quick "does this plan still match current `main`" sanity check before writing code — #172 (filed 2026-07-06, built 2026-08-02) had a plan that referenced a tour architecture #233 had since replaced, making part of the plan unnecessary and one AC moot. Caught by reading the current codebase, not by anything else in the process.
-5. **Self-review** — see checklist below
-6. **PR opened** — `closes #N` in the body; Lou reviews and merges
+### The pipeline
+
+```
+idea
+  → brainstorming (design)
+  → writing-plans (plan) + PUBLISH convention (→ GitHub issue at up-next)
+  → [Lou reviews; applies ready-to-build]
+  → CONSUME convention (pull issue body to local plan file) + subagent-driven-development (build)
+  → PR → Lou merges
+```
+
+### Entry points
+
+Where you enter depends on whether a plan already exists:
+
+1. **Raw idea** — "let's build X" enters at brainstorming. PUBLISH creates a new issue.
+2. **`backlog` issue #N** (parked idea, no plan yet) — enters at brainstorming using the issue body as the seed. PUBLISH updates the existing issue (adds the plan, moves it to `up-next`).
+3. **`ready-to-build` issue #N** — skip brainstorming and planning entirely; enter directly at subagent-driven-development via CONSUME.
+
+### The two seams
+
+These are conventions, not skills — executed with `gh`:
+
+- **PUBLISH**: after writing-plans, create or update a GitHub issue whose body contains the acceptance criteria and plan verbatim; move to `up-next`.
+- **CONSUME**: at build start, pull the issue body back down to a local plan file; run subagent-driven-development against it.
+
+### Gate discipline
+
+Two gates; neither auto-advances:
+
+- **Gate 1**: brainstorming ends waiting for design approval. No plan is written until the approach is approved.
+- **Gate 2**: `up-next` is the review state — the plan is written and in the issue body; Lou reads it. Lou either applies `ready-to-build` (his label alone) or sends it back. A plan-level issue re-runs writing-plans; a design-level problem bounces to brainstorming.
+
+### Build execution
+
+subagent-driven-development dispatches a fresh subagent per task — each runs in its own clean context, so the build can't overrun a context window the way inline execution does.
+
+Bugs during a build: systematic-debugging.
+
+After the build: self-review (see checklist below), then open a PR. Lou reviews and merges.
+
+### Code review — three tools at three layers
+
+| Tool | Layer | When |
+|---|---|---|
+| `receiving-code-review` (superpowers) | Behavior: how to act on feedback | Whenever any review findings land |
+| `requesting-code-review` (superpowers) | In-build per-task review | Comes free with subagent-driven-development |
+| `/code-review` (Claude Code) | PR gate engine | Pre-merge, every PR |
+
+### If you're driving Claude Code, the skills are…
+
+- **brainstorming** — `superpowers:brainstorming`
+- **writing-plans** — `superpowers:writing-plans`
+- **subagent-driven-development** — `superpowers:subagent-driven-development`
+- **systematic-debugging** — `superpowers:systematic-debugging`
+- **receiving-code-review** — `superpowers:receiving-code-review`
+- **requesting-code-review** — `superpowers:requesting-code-review`
+- **code-review (PR gate)** — `/code-review` slash command
 
 ---
 
@@ -36,8 +88,8 @@ Issues are tracked in **@foulox's Running Apps** GitHub Project (shared with tra
 | `epic` | A release-level container for stories |
 | `story` | A single shippable unit of work |
 | `bug` | A defect in a shipped story — linked to the parent story |
-| `backlog` | Filed, not yet groomed |
-| `up-next` | Groomed and prioritized, awaiting Lou's review |
+| `backlog` | Filed, not yet planned |
+| `up-next` | Plan written and posted in the issue body; awaiting Lou's review |
 | `ready-to-build` | Lou has approved — build can start |
 | `run-ux` | Feature-area tag: run-facing UX |
 | `library` | Feature-area tag: Workout Library |
@@ -45,7 +97,7 @@ Issues are tracked in **@foulox's Running Apps** GitHub Project (shared with tra
 
 **Label lifecycle:** `backlog` → `up-next` → `ready-to-build`
 
-A grooming session may move a story `backlog` → `up-next` itself once ACs and an implementation plan are finalized — that's just reflecting "grooming is done," not approving a build. Only `ready-to-build` is Lou's call; see the guardrail in CLAUDE.md.
+Moving a story to `up-next` means the plan is written and in the issue body — it's the review state, not "done." Lou reads the plan and either applies `ready-to-build` (his label alone) or sends it back for revision. A plan-level issue re-runs the planning step; a design-level problem bounces to brainstorming.
 
 ---
 
