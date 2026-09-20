@@ -50,6 +50,8 @@
 
 **Consequences:** PRs can be smoke-tested on staging before promoting to `main`. See ADR-004 for how database isolation on staging actually works.
 
+**Superseded by epic #422 / #429 (2026-09-19):** the standalone `staging` environment was retired. Over time "staging" became three fused things — a demo host, the `staging` git branch that fed it, and the auto-provisioned E2E-wipe Neon branch — the root cause behind #346/#376/#415. #422 gave the demo its own first-class Vercel project (deploying from `main`) and #429 tore down the `staging` git branch, its Vercel deployment, and `ff-staging.yml`. Per-PR Preview deployments (ADR-004's real isolation mechanism) remain the way PRs are smoke-tested; there is no separate `staging` deployment anymore.
+
 ---
 
 ## ADR-004 — Staging database isolation via Neon's Vercel integration (2026-07-03)
@@ -64,6 +66,8 @@
 - Staging is safe to test destructive operations against (add/edit/delete/regroup) without risk to production data
 - Don't infer database isolation (or lack of it) from `vercel env ls` alone — check actual Neon branches (`neonctl branches list --project-id <id>`) if this matters again
 - This pattern will matter again for any future preview/branch database work — the isolation is automatic and free, no manual per-branch provisioning needed
+
+**Superseded by #429 (2026-09-19):** the `preview/staging` Neon branch this ADR describes was renamed **`test-data`** (same branch `br-tiny-darkness-at3q6q1y`, host `ep-fragrant-sunset` — a Neon branch rename doesn't change the compute host) and now serves only the automated E2E/CI wipe-and-reseed, not a `staging` deployment. Per-PR Preview branches are still auto-provisioned and isolated exactly as described here; the durable demo is no longer served via a `gitBranch=staging` `DEMO_DATABASE_URL` override (retired) but by its own Vercel project reading `demo-data` directly. See Architecture-Overview → databases.
 
 ---
 

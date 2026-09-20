@@ -144,9 +144,9 @@ Run E2E tests: `npm run test:e2e` — Playwright starts the dev server itself, n
 
 ### E2E fixture data (#143)
 
-E2E tests run against known fixture rows, not whatever happens to be live. `scripts/seed-e2e.ts` wipes and reseeds the **staging** Neon branch before every run — via Playwright's `globalSetup`, locally and in CI alike. Treat staging as resettable at will; it's no longer stable demo content.
+E2E tests run against known fixture rows, not whatever happens to be live. `scripts/seed-e2e.ts` wipes and reseeds the **`test-data`** Neon branch before every run — via Playwright's `globalSetup`, locally and in CI alike. Treat `test-data` as resettable at will; it holds no durable content.
 
-Local setup: copy `.env.test.example` to `.env.test` and fill in staging's `DATABASE_URL` (Neon REST API pattern in CLAUDE.md), the Clerk test-leader creds, and the Clerk API key pair (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY`) for whichever Clerk instance that leader account lives on — without the key pair the dev server falls back to a generic Clerk demo instance and sign-in fails with a misleading "Couldn't find your account." `.env.test` is gitignored and never touches `.env.local` (production).
+Local setup: copy `.env.test.example` to `.env.test` and fill in the `test-data` branch's `DATABASE_URL` (Neon REST API pattern in CLAUDE.md), the Clerk test-leader creds, and the Clerk API key pair (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY`) for whichever Clerk instance that leader account lives on — without the key pair the dev server falls back to a generic Clerk demo instance and sign-in fails with a misleading "Couldn't find your account." `.env.test` is gitignored and never touches `.env.local` (production).
 
 Specs assert on the actual fixture content (workout names, leader names, category counts, race names) — no regex fallbacks, no silent no-ops when a locator comes back empty. If you add a spec, seed whatever it needs in `scripts/seed-e2e.ts` rather than reaching for a vague assertion.
 
@@ -160,7 +160,7 @@ The seed script writes with raw SQL, which `fetchData`'s cache (`lib/db.ts`) has
 
 ## Migrations
 
-Schema changes live in `scripts/migrate*.sql` (base `migrate.sql` + numbered `migrate-*.sql`), applied in order and idempotently by `scripts/run-migrate.ts`. Every migration must be replay-safe (`IF NOT EXISTS`, `ON CONFLICT`, `DROP … IF EXISTS`) — running the whole set twice is a no-op, and there is no migration-tracking table. A migration reaches **four** branches over its life: Preview (the PR URL), the E2E-wipe/staging branch (where CI runs `test:unit`/`test:e2e`), production (at merge), and `demo-data` (backing demo.tigerwolves.foulox.me).
+Schema changes live in `scripts/migrate*.sql` (base `migrate.sql` + numbered `migrate-*.sql`), applied in order and idempotently by `scripts/run-migrate.ts`. Every migration must be replay-safe (`IF NOT EXISTS`, `ON CONFLICT`, `DROP … IF EXISTS`) — running the whole set twice is a no-op, and there is no migration-tracking table. A migration reaches **four** branches over its life: Preview (the PR URL), the `test-data` branch (where CI runs `test:unit`/`test:e2e`), production (at merge), and `demo-data` (backing demo.tigerwolves.foulox.me).
 
 ### The demo is a hybrid guardrail (#428)
 

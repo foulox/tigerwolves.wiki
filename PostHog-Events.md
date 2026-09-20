@@ -16,7 +16,7 @@ Analytics are anonymous only — no PII, no `posthog.identify()` (#151, 2026-07-
 | Tour: Launched → Completed | Funnel — step 1: clicked "How to use this," step 2: clicked "Done" |
 | Friction: Rageclicks by Page | Rageclick events (Total count), broken down by Path name + Element text |
 
-Every Insight (plus the dashboard itself) filters on `Host = tigerwolves.foulox.me`, so preview/staging/demo traffic never pollutes the numbers.
+Every Insight (plus the dashboard itself) filters on `Host = tigerwolves.foulox.me`, so preview and demo traffic never pollutes the numbers (the demo now also sends to its own separate PostHog project, #427).
 
 **Findings and gotchas worth knowing if you touch this dashboard:**
 
