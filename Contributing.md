@@ -158,6 +158,24 @@ The seed script writes with raw SQL, which `fetchData`'s cache (`lib/db.ts`) has
 
 ---
 
+## Migrations
+
+Schema changes live in `scripts/migrate*.sql` (base `migrate.sql` + numbered `migrate-*.sql`), applied in order and idempotently by `scripts/run-migrate.ts`. Every migration must be replay-safe (`IF NOT EXISTS`, `ON CONFLICT`, `DROP … IF EXISTS`) — running the whole set twice is a no-op, and there is no migration-tracking table. A migration reaches **four** branches over its life: Preview (the PR URL), the E2E-wipe/staging branch (where CI runs `test:unit`/`test:e2e`), production (at merge), and `demo-data` (backing demo.tigerwolves.foulox.me).
+
+### The demo is a hybrid guardrail (#428)
+
+`demo-data` holds durable, divergent demo content that is never overwritten, so a migration hits it differently than a fresh DB. Two workflows split the work:
+
+- **Auto-apply (safe):** `sync-demo-schema.yml` replays the full merged migration set against `demo-data` on every push to `main`. Additive/idempotent changes need nothing else.
+- **Flag (risky):** `data-model-flag.yml` runs on every PR — if the diff adds or changes any `scripts/migrate*.sql`, it stamps the `data-model-change` label and posts a checklist comment (both retract automatically if a later push drops the migration). It only flags; it never blocks merge.
+
+Before merging a flagged PR, decide how the migration reaches `demo-data`:
+
+- **Safe — additive / idempotent** (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN`, `ON CONFLICT`): auto-apply handles it. Nothing to do.
+- **Risky — drop / rename / destructive backfill:** auto-apply is *not* safe against demo's divergent data. Apply manually with care, or do a full `scripts/refresh-demo.ts` re-fork from production.
+
+---
+
 ## Bug workflow
 
 Bugs are filed as separate issues linked to the parent story (`Part of #N` in the body). When a bug is closed after merging:
