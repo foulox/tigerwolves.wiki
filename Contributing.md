@@ -36,7 +36,7 @@ These are conventions, not skills — executed with `gh`:
 
 ### Gate discipline
 
-Two gates; neither auto-advances:
+Three gates; none auto-advance:
 
 - **Gate 1**: brainstorming ends waiting for design approval. No plan is written until the approach is approved.
 - **Gate 2**: `up-next` is the review state. Three approvals in sequence: Lou approves the design (Gate 1 exit), Lou approves the local plan files in `docs/superpowers/` (local-review gate, before PUBLISH), then Lou applies `ready-to-build` (his label alone, after reading the issue). Each approval is explicit — none auto-advance. Lou either applies `ready-to-build` or sends it back. A plan-level issue re-runs writing-plans; a design-level problem bounces to brainstorming.
