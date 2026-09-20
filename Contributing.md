@@ -31,7 +31,7 @@ Where you enter depends on whether a plan already exists:
 
 These are conventions, not skills — executed with `gh`:
 
-- **PUBLISH**: after writing-plans, create or update a GitHub issue whose body contains the acceptance criteria and plan verbatim; move to `up-next`.
+- **PUBLISH**: after writing-plans, create or update a GitHub issue whose body contains the acceptance criteria and plan verbatim; move to `up-next`. Full rigor is required — `writing-plans` must run and produce its per-task TDD breakdown; a grooming sketch is not acceptable as the story body. Before touching GitHub, Lou reviews and approves the local files under `docs/superpowers/` (plan always; spec for architectural stories only). Artifact mapping: plan → story body; spec → a `## Design` section in the epic (or the story body when there is no epic).
 - **CONSUME**: at build start, pull the issue body back down to a local plan file; run subagent-driven-development against it.
 
 ### Gate discipline
@@ -39,7 +39,7 @@ These are conventions, not skills — executed with `gh`:
 Two gates; neither auto-advances:
 
 - **Gate 1**: brainstorming ends waiting for design approval. No plan is written until the approach is approved.
-- **Gate 2**: `up-next` is the review state — the plan is written and in the issue body; Lou reads it. Lou either applies `ready-to-build` (his label alone) or sends it back. A plan-level issue re-runs writing-plans; a design-level problem bounces to brainstorming.
+- **Gate 2**: `up-next` is the review state. Three approvals in sequence: Lou approves the design (Gate 1 exit), Lou approves the local plan files in `docs/superpowers/` (local-review gate, before PUBLISH), then Lou applies `ready-to-build` (his label alone, after reading the issue). Each approval is explicit — none auto-advance. Lou either applies `ready-to-build` or sends it back. A plan-level issue re-runs writing-plans; a design-level problem bounces to brainstorming.
 
 ### Build execution
 
