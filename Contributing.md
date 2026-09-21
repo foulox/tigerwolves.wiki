@@ -11,7 +11,7 @@ Every story starts in one of two ways:
 | Entry point | When to use | What it produces | Skips |
 |---|---|---|---|
 | **CAPTURE** | Mid-brainstorm: you have an idea but not a full spec or plan | Backlog issue with partial cap + Open questions | `writing-plans`, local-review gate |
-| **PUBLISH** | Fully groomed: ACs are clear, plan is written and reviewed | Up-next issue with complete cap + plan link | Nothing |
+| **PUBLISH** | Fully groomed: ACs are clear, plan is written and reviewed | Up-next issue with complete cap + plan link (not inline plan) | Nothing |
 
 ### CAPTURE in detail
 
@@ -36,6 +36,19 @@ Every story uses the same template at every stage — only how much is filled ch
 | Plan link | Empty | Present |
 
 The plan is never pasted inline — see PUBLISH below.
+
+### PUBLISH in detail
+
+At the end of grooming:
+
+1. Run `writing-plans` → output is saved to `docs/superpowers/plans/YYYY-MM-DD-story-N-slug.md` as a local file.
+2. Lou reviews the local plan file (and spec, if the story has one) — this is GATE 2.
+3. Update or create the GitHub issue:
+   - **Body**: complete cap (user story, What "solved" looks like, full ACs, Out of scope, Performance impact, resolved Open questions) + plan link: `Plan: docs/superpowers/plans/YYYY-MM-DD-story-N-slug.md @ <SHA placeholder>` — the link is a forward reference; it resolves once the story branch merges.
+   - **Spec**: paste into the `## Design` section of the epic issue (or the story body if no epic). Sections, not comments. Spec is architectural-only.
+   - Label `up-next`.
+
+**Commit-timing rule:** the plan file travels with the story's build branch. The build branch's *first commit* is the plan file; implementation commits follow. Plan + code merge together; the plan link in the issue resolves permanently at merge. The plan is not committed to `main` directly before the build branch — that would require a PR-per-plan, which is overhead without benefit.
 
 ---
 
