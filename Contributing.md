@@ -64,7 +64,7 @@ No code is written without an approved story. Every piece of work starts as a Gi
 5. **Branch created** — `story/N-short-slug` where N is the issue number
 6. **Build** — first commit on the branch is the plan file, then implementation. TDD for any `lib/*.ts` changes; UI components verified by running the app. If the story has been sitting on `ready-to-build` for a while, do a quick "does this plan still match current `main`" sanity check before writing code.
 7. **Self-review** — see checklist below
-8. **PR opened** — `closes #N` in the body (or injected automatically by the `pr-story-link` Action); Lou reviews and merges
+8. **PR opened** — `closes #N` in the body (or auto-injected by the `pr-story-link` Action); Lou reviews, then merges via: `gh pr merge <N> --squash --delete-branch`
 
 ---
 
@@ -271,6 +271,37 @@ Every PR's Test plan section must be two clearly labeled subsections, not one me
 ## Never commit directly to main
 
 All code changes go through a PR. `CLAUDE.md` updates are the only exception.
+
+---
+
+## Merging
+
+**Always merge via CLI — never via the GitHub website:**
+
+```bash
+gh pr merge <N> --squash --delete-branch
+```
+
+Why CLI, not the website: `--delete-branch` removes **both** the remote and the local branch in one command, and it handles squash-merged branches that `git branch --merged` can't detect. Website merges delete the remote branch (via `delete_branch_on_merge = true`) but leave the local branch behind — those pile up.
+
+`delete_branch_on_merge = true` is set on both repos, so the remote branch is always cleaned up on merge regardless. The `--delete-branch` flag in the CLI command is what cleans the local branch.
+
+### Periodic backstop
+
+When local branches accumulate from other sources (stale worktrees, branches merged from a different machine), run:
+
+```bash
+git fetch --prune
+git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -d
+```
+
+`git fetch --prune` removes remote-tracking refs for deleted remote branches. `grep ': gone]'` finds local branches whose upstream is gone (merged/deleted remotely). `-d` (not `-D`) is safe — it only deletes if the branch is fully merged.
+
+If `-d` refuses because git thinks the branch isn't merged (common with squash merges), use `-D` only after confirming the PR was actually merged:
+
+```bash
+gh pr list --state merged --head <branch-name>
+```
 
 ---
 
