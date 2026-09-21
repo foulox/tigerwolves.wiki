@@ -4,6 +4,57 @@ How work gets done on TigerWolves.
 
 ---
 
+## Two entry points: CAPTURE and PUBLISH
+
+Every story starts in one of two ways:
+
+| Entry point | When to use | What it produces | Skips |
+|---|---|---|---|
+| **CAPTURE** | Mid-brainstorm: you have an idea but not a full spec or plan | Backlog issue with partial cap + Open questions | `writing-plans`, local-review gate |
+| **PUBLISH** | Fully groomed: ACs are clear, plan is written and reviewed | Up-next issue with complete cap + plan link | Nothing |
+
+### CAPTURE in detail
+
+At any point in a brainstorm, "capture what we have" creates a real `backlog` issue:
+
+1. Fill the cap (user story, What "solved" looks like, partial ACs) with what's known.
+2. Populate **`## Open questions`** with what isn't — this is the resume state.
+3. Label `backlog`. Leave the plan link empty. Do not run `writing-plans`.
+4. To resume later: reopen the issue body in the brainstorm session; the Open questions section is the starting point.
+
+**Why a real issue, not a GitHub Project draft?** Drafts have no issue number, can't be linked to an epic, and can't be consumed by the pipeline (`gh issue view` doesn't work on drafts).
+
+### The unified issue shape
+
+Every story uses the same template at every stage — only how much is filled changes:
+
+| Section | Draft (backlog) | Groomed (up-next+) |
+|---|---|---|
+| User story / cap | Partial (intent known) | Complete |
+| Acceptance criteria | Partial or omitted | Complete |
+| Open questions | Populated (the unknowns) | Resolved / empty |
+| Plan link | Empty | Present |
+
+The plan is never pasted inline — see PUBLISH below.
+
+---
+
+## Story-first workflow
+
+No code is written without an approved story. Every piece of work starts as a GitHub issue filed via **CAPTURE** (lightweight, mid-brainstorm) or **PUBLISH** (fully groomed) — see entry points above.
+
+**From CAPTURE to build:**
+1. **CAPTURE** — backlog issue: partial cap + Open questions + `backlog` label. No plan yet.
+2. **Grooming** — resolve Open questions, complete ACs, run `writing-plans`. Review the local plan.
+3. **PUBLISH** — update the issue body: complete cap + plan link + `up-next` label.
+4. **Lou applies `ready-to-build`** — the only valid signal to start building. Claude never adds this label.
+5. **Branch created** — `story/N-short-slug` where N is the issue number
+6. **Build** — first commit on the branch is the plan file, then implementation. TDD for any `lib/*.ts` changes; UI components verified by running the app. If the story has been sitting on `ready-to-build` for a while, do a quick "does this plan still match current `main`" sanity check before writing code.
+7. **Self-review** — see checklist below
+8. **PR opened** — `closes #N` in the body (or injected automatically by the `pr-story-link` Action); Lou reviews and merges
+
+---
+
 ## Superpowers-first workflow
 
 No code is written without an approved story. Every piece of work runs through a superpowers-first pipeline — a sequence of skills and conventions that takes a raw idea through design, planning, review, and build without any step overrunning a context window or skipping Lou's gates.
