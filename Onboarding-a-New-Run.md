@@ -1,9 +1,10 @@
 # Onboarding a New Run
 
 How a brand-new NBR run (e.g. Mourning Doves, MMER, Helkatz) gets added to the
-app, end to end. This is the current reality as of the multi-run work — **most
-of it is raw SQL or a hand-edited script, not UI.** The gaps listed at the
-bottom are what the onboarding-tooling epic is meant to close.
+app, end to end. This is the current reality as of the multi-run work. Since
+#413 the identity/activation/leader steps have an admin UI on **All Runs**, but
+**the workout-library side is still largely raw SQL or a hand-edited script.**
+The gaps listed at the bottom are what the onboarding-tooling epic is meant to close.
 
 > **Scope note:** this documents *how it works today*, so a future session (or a
 > future tool) has an accurate map. If you've just built onboarding tooling and
@@ -48,11 +49,14 @@ that leader to a specific run.
 ## The sequence
 
 ### 1. `run_groups` row
-Create the group that *owns* — and now **scopes** — the run's workouts. The admin
-**Create run** flow (`createRun`, `app/admin/actions.ts`) does this automatically:
-it reconciles the new run to a `run_group` named after the run (`resolveOrCreateRunGroup`),
-so `runs.run_group_id` is never NULL for app-created runs. Hand-SQL onboarding must
-create/reuse this row itself.
+Create the group that *owns* — and now **scopes** — the run's workouts. In the admin
+UI (#413) the group is reconciled at **activation**, not at add: **+ Add run** on All
+Runs (`addDirectoryRun`, `app/admin/actions.ts`) inserts a `status='unclaimed'` stub with
+**no** `run_group` (an unclaimed stub has no library yet), and **👤 Activate →**
+(`activateRun`) reconciles the run to a `run_group` named after the run
+(`resolveOrCreateRunGroup`) at the moment it assigns the first leader and flips
+`unclaimed → draft`. So `runs.run_group_id` is NULL for an unclaimed stub and set from
+activation onward. Hand-SQL onboarding must create/reuse this row itself.
 
 ### 2. `runs` row
 The run's identity and its Heylo-post template (`post_header`, `leader_intro`,
@@ -75,15 +79,20 @@ family and `dist_time` on each variant, so the card renders "distance + View rou
 > current schema** — see Gaps below. What it does *not* do, you still do by hand.
 
 ### 4. `run_leaders` roster
-Two ways:
-- **By email, in-app (preferred).** The primary leader signs in, goes to
-  `/run-config` → Rotation, and adds co-leaders by email. `addRunLeaderByEmail`
-  looks the email up in Clerk and links `clerk_user_id`. **The email must
-  already have a Clerk account** — i.e. that person has signed in at least once.
-  *(This is the "be a runner first" step: they create an account by signing in,
-  then you add them.)*
+Three ways:
+- **Admin activation, in-app (#413, preferred for the first leader).** From **All
+  Runs**, the admin clicks **👤 Activate →** on an unclaimed run and enters the first
+  leader's email; `activateRun` assigns them and flips the run `unclaimed → draft` in
+  one step (also reconciling the `run_group`, per step 1).
+- **By email, in-app (co-leaders).** An existing leader signs in, goes to
+  `/run-config` → Rotation, and adds co-leaders by email (`addRunLeaderByEmail`).
 - **Bulk, by SQL.** Insert `run_leaders` rows with `clerk_user_id = NULL` and
   backfill the IDs later (or let each leader self-link via the email flow).
+
+Both in-app paths share `assignLeaderByEmail` (`lib/runLeaders.ts`): it looks the email
+up in Clerk, links `clerk_user_id`, and grants the Clerk leader role. **The email must
+already have a Clerk account** — i.e. that person has signed in at least once. *(The "be
+a runner first" step: they create an account by signing in, then you add them.)*
 
 ### 5. `schedule` — automatic
 `generateScheduleHorizon()` fills ~24 weeks on the first leader visit, assigning
@@ -99,9 +108,10 @@ access in-session.
 
 These are why onboarding is slow and error-prone, and what the tooling epic targets:
 
-- **Creating a run via the admin UI now reconciles a `run_group` automatically**
-  (`createRun` → `resolveOrCreateRunGroup`, #401). Hand-SQL onboarding still has **no
-  UI to create a `run_group` row directly** — raw SQL or a hand-edited script.
+- **Adding a run via the admin UI (#413) creates an `unclaimed` stub with no
+  `run_group`; the group is reconciled at activation** (`activateRun` →
+  `resolveOrCreateRunGroup`). Hand-SQL onboarding still has **no UI to create a
+  `run_group` row directly** — raw SQL or a hand-edited script.
 - **`import-run.ts` is stale against the schema.** It seeds **no `run_leaders`**,
   never sets `kind`, `workout_types`, `leader_intro`, or `cycle`, and **doesn't set
   `map_link`** on families — so route-based runs (Long/Easy) import with no route
@@ -122,4 +132,7 @@ These are why onboarding is slow and error-prone, and what the tooling epic targ
 - `scripts/migrate.sql` — schema DDL; shows how TigerWolves was first seeded
 - `lib/db.ts` — `getLeaderRun`, `generateScheduleHorizon`, `getFollowedRunIds`
 - `app/run-config/actions.ts` — `addRunLeaderByEmail`, run-config mutations
+- `app/admin/actions.ts` — admin directory CRUD (#413): `addDirectoryRun`, `editDirectoryRun`, `removeDirectoryRun`, `activateRun`
+- `components/RunEditorDrawer.tsx` — shared add/edit drawer; `components/AllRunsClient.tsx` + `lib/allRuns.ts` (`adminCardControls`) — the inline admin controls on All Runs
+- `lib/runLeaders.ts` — `assignLeaderByEmail` (shared by the run-config and admin-activate paths)
 - `app/actions.ts` — `requireAuth` (the global leader gate), `toggleRunFollow`
