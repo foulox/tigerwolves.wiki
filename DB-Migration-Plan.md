@@ -1,5 +1,7 @@
 # DB Migration Plan
 
+> **⚠️ ARCHIVED — historical reference only.** This was a one-time plan to migrate TigerWolves off Google Sheets to Neon Postgres; all phases (1–4) shipped, including the full Apps Script / `SHEETS_URL` / `doPost()` removal — there is no Sheets code left in the app. For the current data model see [[Architecture-Overview]] and `scripts/migrate*.sql`. The body below is preserved unchanged as a record of the migration, not as current documentation.
+
 Strategy for migrating TigerWolves from Google Sheets to Neon Postgres.
 
 **Status:** Shipped (2026-07-03) — #83, #84, #85 complete, tracked in Epic #82. #86 (remove Sheets dependency entirely) is next, now unblocked.

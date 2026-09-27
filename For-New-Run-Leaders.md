@@ -22,7 +22,7 @@ The quickest way to feel it is the demo — a safe sandbox with real-looking dat
 - Sign in with the demo leader account (**ask Lou for the login**).
 
 What to try, as a leader:
-1. Open **Plan** and pick a workout for an upcoming Tuesday.
+1. Open **Schedule** and pick a workout for an upcoming Tuesday.
 2. Watch the **Heylo post** draft build itself, then hit **Copy**.
 3. Browse the **Library** and filter by type.
 4. Open **Run Settings** (the menu under your avatar) to see the post template, the rotation, and the run's details.

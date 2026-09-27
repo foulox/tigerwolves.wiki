@@ -37,6 +37,7 @@ Fired from `app/actions.ts` / `app/api/vote/route.ts`, after the DB mutation suc
 | Event | Fired when | Properties |
 |---|---|---|
 | `schedule_workout_set` | A leader assigns a workout to a Tuesday on the Schedule tab (the leader authoring tab, was "Plan") | — |
+| `schedule_leader_changed` | A leader reassigns who's running a scheduled session | `date`, `leader` |
 | `workouts_combined` | Admin regroups standalone workouts into a family | — |
 | `workout_added` | New workout or variation created in the Library | `isVariation: boolean` |
 | `workout_edited` | Existing workout updated | `turnaroundChanged: boolean` |
@@ -47,6 +48,7 @@ Fired from `app/actions.ts` / `app/api/vote/route.ts`, after the DB mutation suc
 | `race_flagged` | A race is flagged for a data issue (#238) | `raceId`, `isLeader: boolean` |
 | `race_verified` | A leader verifies a flagged race is correct (#238) | `raceId`, `isLeader: true` |
 | `race_fixed` | A leader edits a flagged race's fields to resolve it (#238) | `raceId`, `isLeader: true` |
+| `race_tag_cast` | A race is tagged with a tier (open to anonymous runners, like reactions) | `raceId`, `tier` (`target`/`tuneup`/`fun`/`none`), `is_change` (true if this replaces a prior tier), `isLeader: boolean` |
 | `workout_flagged` | A workout is flagged for a data issue (#209) | `isLeader: boolean` |
 | `workout_fixed` | A leader edits a flagged workout's reason/distance-time/instructions to resolve it (#209) | `isLeader: true` |
 
@@ -58,6 +60,7 @@ Fired from components, browser-only.
 |---|---|---|
 | `runner_joined` | First-ever page load for a non-leader visitor. Gated by a `tw_visited` localStorage flag so it fires once per browser, ever | — |
 | `schedule_card_expanded` | A schedule card is tapped open (not on collapse) | `workoutName`, `workoutType`, `card_index` |
+| `my_week_card_expanded` | A My Plan week card is tapped open (not on collapse). Name intentionally kept, not renamed to match `schedule_card_expanded` — renaming would split PostHog dashboard continuity (#356) | `runId`, `workoutName`, `kind` |
 | `heylo_post_copied` | Leader taps "copy" on the generated Heylo post in Plan | — |
 
 ---

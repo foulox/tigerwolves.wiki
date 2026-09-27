@@ -123,6 +123,8 @@ Two schema approaches were considered:
 
 ## ADR-008 — "Plan week →" as the schedule card action label (2026-07-10)
 
+> **UPDATE (#356, 2026-09-14):** the label is now **"Edit schedule →"** targeting **`/schedule?week=N`** — see the "Superseded in part" amendment at the end of this ADR. The original decision below is retained for context; don't read it in isolation.
+
 **Context:** #170 (Schedule detail expansion) adds two distinct interactions to each Schedule card: (1) tap the card body to expand inline workout detail, and (2) a button to navigate to the weekly planner for that specific week. The existing codebase uses "Edit" as a label in two different places with different destinations — `WorkoutDetail` in `PlanClient.tsx` uses "Edit" to go to `/library/edit` (the workout definition editor), while the new Schedule card button goes to `/plan?week={i}` (the weekly planner).
 
 **Decision:** Label the Schedule card's planner navigation button **"Plan week →"**, not "Edit". Shown to all users (signed-in and signed-out) since there's no reliable way to detect leaders before auth. Signed-out users hit the Clerk redirect and return to the right week after authenticating.

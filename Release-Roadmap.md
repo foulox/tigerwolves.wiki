@@ -1,6 +1,6 @@
 # Release Roadmap
 
-Current sprint state and upcoming release intentions for TigerWolves.
+Current sprint state and upcoming release intentions for TigerWolves — the issue-level, per-release view for developers. For the product narrative behind these releases, see the [Product Roadmap](Product-Roadmap).
 
 **Mission:** an app designed to support NBR runs — for the run leaders who plan them and the runners across all of them.
 
@@ -8,14 +8,14 @@ Current sprint state and upcoming release intentions for TigerWolves.
 
 <!-- App roadmap cards — parsed by /roadmap page. Use [live], [upcoming], or [vision] prefix on each ## heading. -->
 
-## [live] Now — TigerWolves Participants
-You can see the upcoming schedule, browse the full workout library, and react to workouts you love.
+## [live] Now — Multiple NBR Runs
+See the upcoming schedule, browse the workout library, and react to workouts you love — across multiple NBR runs, listed in the All Runs directory.
 
-## [upcoming] Next — A Second NBR Run
-Bring the app to a second NBR run — targeting one focused on getting runners ready for the NYC Marathon. Which specific run is still open.
+## [live] Per-Run Configuration
+Run name, meeting location, leader rotation, and Heylo templates are all per-run configurable. Leaders set up a run in one click; the library is shared by type so runs browse and borrow across the schedule.
 
 ## [upcoming] Growing — More Runs, More Context
-As more runs join, help runners who do more than one see how their week fits together.
+As more runs onboard, deepen how runners who do more than one see their whole week fit together — shared identity, reactions, and flags carrying across runs.
 
 ## [vision] Horizon
 Longer term: more running clubs, training-aware plans, and coach-athlete tools.
@@ -62,37 +62,6 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 
 ---
 
-#### Release 4 — Run Series Foundation (Epic #102)
-**Goal:** Everything hardcoded to TigerWolves becomes per-run-series config.
-**Depends on:** DB Sprint (done). **Should wait on:** the Release 3 — Cleanup & Hardening batch above, so these stories are groomed against a complete picture instead of needing a second pass.
-
-| # | Story |
-|---|-------|
-| #108 | Run Series entity and config |
-| #109 | Flexible Heylo post template |
-| #110 | Per-event location, route, and bag drop override |
-| #111 | Leader rotation schedule |
-| #87 | Configurable run leader roster per run |
-
-**Privacy dependency:** once another NBR run's actual routes/locations get added to the shared Workout Library as part of this release, the public `/library` view's currently-unrestricted `Instructions` text field becomes a real privacy problem (see #165, now an unassigned backlog orphan — formerly tracked under Release 2). Confirm #165 has shipped before adding route-revealing content for non-TigerWolves runs to the Library.
-
----
-
-#### Release 5 — Second Run Onboarding (Epic #103)
-**Goal:** Onboard the next NBR run — prioritizing one focused on NYC Marathon training prep. Which specific run fits that isn't decided yet (previously assumed MMER by default; that's no longer settled). Library governance. Run leader pitch tour.
-**Depends on:** Release 4.
-
-| # | Story |
-|---|-------|
-| #112 | Run Series onboarding flow |
-| #113 | Library governance — Draft to Run Library |
-| #114 | Cross-run workout browsing |
-| #115 | Run leader pitch tour |
-
-**Open architecture question — runners who do both runs:** moved here from #231 (2026-08-03) — not accounted for anywhere in this epic as currently scoped (identity across runs, reactions/flags carrying over, whether the onboarding tour repeats per-run). Worth resolving before this epic is groomed in detail, since it's the release where a runner could actually be in two runs at once.
-
----
-
 #### Release 6 — Training Context (Epic #104)
 **Goal:** Participant declares a race goal; workouts shown in training phase context. First trainer_v1 intersection.
 **Depends on:** Release 2 (feedback informs this).
@@ -108,13 +77,30 @@ Before grooming Release 4's genericization stories, resolving a batch of small-b
 
 ### Vision
 
-An app designed to support NBR runs — for the run leaders who plan them and the runners across all of them. Releases 2–6 build toward that: one run today, a second run next (picked for NYC Marathon relevance), then more runs with runners who do more than one seeing their whole week in one place, eventually training-aware plans tied to a declared race goal. Also still wanted, not yet tracked as an issue: a multi-week schedule view.
+An app designed to support NBR runs — for the run leaders who plan them and the runners across all of them. Releases 2–6 build toward that: from one run, to multiple runs with per-run config and an All Runs directory (shipped), to runners who do more than one seeing their whole week in one place, eventually training-aware plans tied to a declared race goal. Also still wanted, not yet tracked as an issue: a multi-week schedule view.
 
 Beyond NBR: other running clubs, full trainer_v1 intersection.
 
 ---
 
 ### Shipped
+
+#### Multi-Run — Foundation, Config & Directory ✓ (Epics #102, #103 — closed 2026-09-20)
+**Goal:** Everything hardcoded to TigerWolves becomes per-run config; onboard beyond a single run.
+
+Delivered through a renumbered story set rather than the originally-scoped #108–#115 (those epics/stories are closed as completed — the delivered work supersedes the original numbering):
+
+| Area | What shipped |
+|------|--------------|
+| Multi-run foundation | DB + Clerk foundation and the leader experience for a multi-run trial (#313, #310) |
+| Shared library by type | Workout library shared by type across runs, multi-run Plan/create polish (#347, #351) |
+| Cross-run schedule | Schedule "All runs" mode — one-time cross-run workout borrow (#405, #410); My Week cross-run home (#331) |
+| All Runs directory | Data-driven NBR directory from the runs table, with admin inline CRUD (#365, #413, #452) |
+| Per-run config | Per-run meeting location, Heylo `post_template`, leader rotation via `run_leaders` |
+| Leaderless onboarding | One-click "Set up" for an unclaimed run — `setUpRun`, unclaimed → draft → live gating (#444) |
+| Real second-run data | Mourning Doves loaded with its real routes and last-run dates (#411) |
+
+**Privacy note (#165):** the public `/library` view's unrestricted `Instructions` field is a real privacy problem once a non-TigerWolves run's actual routes land in the shared Library — #165 (deferred access/approval flow) still governs whether route-revealing content can be added publicly. Confirm #165 before adding route content for other runs.
 
 #### Release 2 — Runner Invite ✓ (Epic #101, closed 2026-07-26 — active v1 sequence complete 2026-07-12)
 **Goal:** Give runners two killer features — see upcoming runs in training context, and react to workouts they love. Get TigerWolves regulars using the app and collect structured feedback. (Garmin was a planned third feature — dropped 2026-07-04, see below; resolved without any app code.)

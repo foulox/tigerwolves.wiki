@@ -117,12 +117,18 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | File | Purpose |
 |------|---------|
 | `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly. `fetchRunGroups`, `dbInsertWorkoutVariant`, `dbUpdateWorkoutVariant`, `dbAddWorkoutVariant`, `dbDeleteWorkoutVariant`, `dbRegroupVariants` (#274-#277) are the sole workout write path — the legacy `workouts`-table functions were deleted in #278 |
-| `lib/data.ts` | TypeScript types, constants (`RUN_LEADERS`, workout categories, `RunGroup` type) |
+| `lib/data.ts` | TypeScript types + constants (workout categories, `RunGroup`/`RunConfig`/`RunLeader` types). Leaders are **not** a constant here — they live in the `run_leaders` DB table, read via `getRunRoster(runId)` / `getLeaderRun()` in `lib/db.ts` |
+| `lib/allRuns.ts` / `lib/allRunsData.ts` | All Runs directory — `allRuns.ts` maps a `runs` row to a directory card (`directoryRunToCard`) and computes viewer/admin affordances; `allRunsData.ts` holds the static `NBRRun` shape/seed for the club-wide run list |
+| `lib/runIdentity.ts` / `lib/runProfile.ts` | Per-run identity + profile — `runIdentity.ts` validates a run's day/time/name; `runProfile.ts` is the single source of truth for a run's `kind` and workout-type allowlist (`isWorkoutKind`, `RUN_KINDS`, `WORKOUT_TYPE_OPTIONS`), shared by the config editor and its server action |
+| `lib/runLeaders.ts` | Leader grant/revoke + Clerk-user resolution — the Clerk role grant/revoke `addRunLeaderByEmail`/`removeRunLeader` perform when a leader is provisioned or removed |
+| `lib/cycle.ts` | Per-run week-of-month workout-type cycle (#319) — `resolveWorkoutType`, the pure resolver `generateScheduleHorizon` uses to fill each generated week's type |
+| `lib/roadmap.ts` | Roadmap data — parses the Release Roadmap wiki markdown into `RoadmapCard`s for the Roadmap page |
+| `lib/myPlan.ts` | My Plan cross-run feed — dependency-free helpers shared by the server page, `MyPlanClient`, and `GroupRunCard`'s compact body |
 | `lib/schema-semantics.yml` | Human-readable description + implicit business rules for every table/field in the workout schema (`run_groups`, `workout_families`, `workout_variants`, `routes`) — the single source of truth for what a column *means*, not just its SQL type. Read by `lib/schemaSemantics.ts`; enforced to stay complete by `__tests__/schemaSemantics.test.ts` against `scripts/migrate.sql` (#273) |
 | `lib/schemaSemantics.ts` | `fieldDescription(table, field)` — reads `lib/schema-semantics.yml` at runtime, throws on an unknown table/field. Used anywhere prose needs to reason about what a workout field means (currently `app/api/workout/infer/route.ts`'s AI prompt) instead of hand-copying descriptions |
 | `lib/workoutInference.ts` | `InferredFieldsSchema` (Zod) + `parseInferredFields()` — validates the AI's JSON reply from `app/api/workout/infer/route.ts` instead of a raw `JSON.parse()` (#274) |
 | `lib/workoutVariant.ts` | `WorkoutVariantInputSchema` (Zod) + `buildWorkoutVariantInput()` — validates/shapes `AddWorkoutForm`'s submitted `FormData` before it reaches `dbInsertWorkoutVariant`; enforces `category`/`type` against `lib/workoutForm.ts`'s known values (#271's "zod enum on write path" decision for `workout_families.type`) |
-| `lib/postBuilder.ts` | Pure functions: `buildPost`, `computeTurnaround`, interval parsers |
+| `lib/postBuilder.ts` | Pure functions: `buildPost`, the merge-field template renderer, and `Main:`/interval formatting helpers. Turnaround is read from the stored `hasTurnaround`/`turnaround` fields (set at write time), not computed here |
 | `lib/workoutForm.ts` | Shared UI constants for add/edit forms — `FORM_CATEGORIES`/`FORM_TYPES` are `as const` so `lib/workoutVariant.ts` can build a Zod enum from them |
 | `lib/votes.ts` | Reaction/vote counting against `@vercel/kv` (Upstash Redis) |
 | `lib/raceTags.ts` | Race priority tally (Target/Tune-Up/Fun) against `@vercel/kv` — same pattern as `lib/votes.ts` |
@@ -142,6 +148,8 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `scripts/migrate.sql` | Neon schema definition |
 | `instrumentation.ts` / `instrumentation-client.ts` / `sentry.server.config.ts` / `sentry.edge.config.ts` / `app/global-error.tsx` | Sentry wiring, scaffolded by hand (`@sentry/wizard` needs an interactive TTY/browser login, unavailable in an agent session) |
 | `proxy.ts` | Clerk middleware (renamed from `middleware.ts` to avoid Next.js 16 warning); hardcodes `signInUrl: '/sign-in'` (see ADR-005) |
+| `lib/requireAdminPage.ts` | Page-level **admin** gate (#349) — redirects a signed-in non-admin (`publicMetadata.admin !== true`) away from admin pages. Distinct from `requireLeaderPage.ts`'s leader gate: `admin` is a separate, higher role than `leader` |
+| `app/admin/**` | Admin dashboard + per-run config (`app/admin/page.tsx`, `app/admin/runs/[runId]/page.tsx`, `app/admin/actions.ts`) — gated on `publicMetadata.admin === true`, distinct from the `leader` role |
 
 ---
 
@@ -242,9 +250,9 @@ The schedule suggests a workout type by week-of-month:
 
 - App-usage CTA (#230): right after the opening header line, a fixed block — the app URL flanked by 👉👈, then a line pointing at the upcoming-schedule view, then a line asking runners to react to workouts. Static text, no per-post toggle. Ships as plain text via `navigator.clipboard.writeText` — the app has no control over whether Heylo actually renders the URL as a tappable link, that depends entirely on Heylo's own auto-linking behavior.
 - Location block is TigerWolves-specific (Da Bins, Kent Ave Speedway, Marsha P. Johnson) — will become per-run-series config in Release 3
-- Turnaround point: uses `turnaroundDistance` from the workout record; `computeTurnaround` parses interval instructions to auto-calculate it when not set — handles `N×(Xs/Ys)`, `N×(Xmin/Ymin)`, `N sets of`, and `/`-separated formats; falls back to `[add before posting]` if the format isn't recognized
+- Turnaround point: read from the workout's stored `hasTurnaround`/`turnaround` fields, not computed at post time. The turnaround text is suggested by the AI when the workout form is submitted (`app/api/workout/infer/route.ts`) and saved on the `workout_variants` row; `buildPost` just renders it (`↩️ TURN AROUND: …`) when both `hasTurnaround` is true and `turnaround` text exists, and silently omits the line otherwise — a leader reviews the post before it goes out either way
 - Two-variation posts: sorted by `progression` field, rendered as Standard/Longer sections
-- `RUN_LEADERS` constant in `lib/data.ts` is the source of truth for the leader roster — update it when the leader pool changes; there's no in-app editor for this yet (see [Leader Guide](Leader-Guide#the-schedule-schedule-tab) and [Product Roadmap](Product-Roadmap))
+- The leader roster comes from the `run_leaders` DB table (read via `getRunRoster(runId)` in `lib/db.ts`), managed per-run through the Roster editor in run config — not a code constant (see [Leader Guide](Leader-Guide#the-schedule-schedule-tab))
 
 ---
 

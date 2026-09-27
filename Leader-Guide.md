@@ -29,13 +29,13 @@ The app has a bottom navigation bar:
 
 | Tab | Who can see it | What it's for |
 |-----|---------------|---------------|
-| **Schedule** | Everyone | Upcoming Tuesdays, plus scrollable past weeks (muted) — leader, workout type, workout name |
-| **Plan** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
+| **My Plan** | Signed in (runners + leaders) | Your cross-run home — the runs you follow and what's on this week |
+| **Schedule** | Leaders only (sign in required) | Pick a workout and generate the Heylo post |
 | **All Runs** | Everyone | Public NBR schedule — all 24 active runs across every day of the week, filterable by time of day and category. Hardcoded from northbrooklynrunners.org/nbr-schedule; no auth required. |
 | **Library** | Everyone (leaders can edit) | Browse, add, edit, and delete workouts |
 | **Races** | Everyone | Upcoming races with countdowns; anyone can add a race and tag their own priority for it (Target/Tune-Up/Fun) — see below |
 
-The **Plan** tab only appears after you sign in — visitors see five tabs, leaders see six.
+Visibility scales with your role: logged-out visitors see three tabs (All Runs, Library, Races), signed-in runners see four (My Plan added), and leaders see all five (Schedule added).
 
 The **Admin** page is not in the bottom nav. Access it directly at [tigerwolves.foulox.me/admin](https://tigerwolves.foulox.me/admin). It's for structural changes to the workout library (regrouping workouts into families) and is intended for leaders only.
 
@@ -80,9 +80,9 @@ Workouts are grouped by **Category** and then **Type**. Use the filter chips at 
 
 | Category | Types |
 |----------|-------|
-| **Quality** | Hills, Broken Tempo, Progression, Ladder, Superset, Straight Tempo, Threshold |
+| **Quality** | Hills, Broken Tempo, Intervals, Progression, Ladder, Superset, Straight Tempo, Threshold |
 | **Long** | Long runs |
-| **Easy** | Easy runs, Recovery (Recovery is a Type within Easy) |
+| **Easy** | Easy runs (type Easy) |
 
 Schedule entries sometimes show a compound type like "Ladder or Superset" — the suggestion filter matches either Type when this happens.
 
@@ -138,9 +138,9 @@ If something about a race's details looks wrong, anyone can tap **Flag an issue*
 
 ## The Admin page
 
-The Admin page is not in the bottom nav. To get there: open the **Library** tab and tap the **⚙ gear icon** in the top right corner (only visible when signed in as a leader).
+The Admin page is not in the bottom nav. To get there: tap your **avatar** in the top right corner (available from any page) and choose **Edit Workouts** from the menu (only shown when signed in as a leader).
 
-Use this page to **regroup standalone workouts into a family**. For example, if you have a "Tempo Ladder" workout and a "Tempo Ladder (Longer)" workout filed separately, Admin lets you link them so they appear together as Standard/Longer variations in the Plan picker.
+Use this page to **regroup standalone workouts into a family**. For example, if you have a "Tempo Ladder" workout and a "Tempo Ladder (Longer)" workout filed separately, Admin lets you link them so they appear together as Standard/Longer variations in the Schedule picker.
 
 This is a structural change to the library — use it carefully and only when you're sure the workouts belong together.
 
@@ -156,9 +156,9 @@ The app suggests a workout type based on the Tuesday of the month:
 | 2nd Tuesday | Broken Tempo |
 | 3rd Tuesday | Progression |
 | 4th Tuesday | Ladder or Superset |
-| 5th Tuesday | Straight Tempo or Threshold |
+| 5th Tuesday | Straight Tempo |
 
-This is a suggestion — you can always override it on the Plan page.
+This is a suggestion — you can always override it on the Schedule page.
 
 ---
 

@@ -1,8 +1,8 @@
 # Product Roadmap
 
-Where TigerWolves is going and why. This is a living document — updated as priorities shift.
+Where TigerWolves is going and why — the product narrative, written for run leaders and anyone deciding whether to bring their run on. This is a living document — updated as priorities shift.
 
-For technical detail on each release, see the [Release Roadmap](Release-Roadmap).
+For the issue-level, release-by-release detail behind each phase, see the [Release Roadmap](Release-Roadmap).
 
 ---
 
@@ -12,25 +12,19 @@ Build based on usage and need — not the full vision upfront. Each phase earns 
 
 ---
 
-## Now — TigerWolves participants
+## Now — Multiple NBR runs
 
-The app is live for TigerWolves, the Tuesday morning tempo run at North Brooklyn Runners.
+The app started with TigerWolves, the Tuesday morning tempo run, and now serves multiple NBR runs. Participants can see the upcoming schedule, explore the workout library, and react to workouts they love. The [All Runs](https://tigerwolves.foulox.me/all-runs) directory lists every NBR run the app knows about, drawn straight from the data.
 
-Participants can see the upcoming schedule, explore the full workout library, and react to workouts they love. The goal right now is simple: get runners using it, learn what's missing, and make it genuinely useful for a Tuesday morning.
+Everything that used to be hardcoded to TigerWolves is now per-run configurable — run name, meeting location, leader rotation, Heylo templates — so each run feels like its own thing. Leaders can set up a run in one click, and the workout library is shared by type so runs can browse and borrow across the schedule. Mourning Doves is loaded with its real routes; the shape of onboarding the *next* run keeps getting sharper each time.
 
----
-
-## Next — A second NBR run
-
-Once TigerWolves is solid, the app expands to a second NBR run — MMER, Mourning Doves, or Helkatz. The question isn't whether to expand, it's whether the app earns it: do runners want it, and does it work for a different run's style and leadership?
-
-This phase makes everything currently hardcoded to TigerWolves configurable — run name, meeting location, leader rotation, Heylo templates — so each run feels like its own thing.
+The goal now: get more runs and more runners using it, learn what's missing, and make it genuinely useful across the week.
 
 ---
 
-## Growing — More runs, more context
+## Growing — Runners who do more than one
 
-As more runs join, the app naturally starts to serve runners who do more than one. What that looks like in practice — how runs connect, what a runner sees across their week — will come from real usage. The shape isn't fixed yet.
+As more runs join, the app serves runners who do more than one — and cross-run context is already live: browsing another run's schedule, borrowing workouts by type, seeing your week fit together. What deepens from here — how runs connect, identity and reactions carrying across runs — will come from real usage. The shape isn't fixed yet.
 
 ---
 
