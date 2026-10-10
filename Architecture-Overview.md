@@ -141,7 +141,9 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | File | Purpose |
 |------|---------|
 | `lib/db.ts` | Raw SQL queries/mutations against Neon (`@neondatabase/serverless`); row-to-type mapping; also exports `fetchData`, the cached aggregate read pages import directly. `fetchRunGroups`, `dbInsertWorkoutVariant`, `dbUpdateWorkoutVariant`, `dbAddWorkoutVariant`, `dbDeleteWorkoutVariant`, `dbRegroupVariants` (#274-#277) are the sole workout write path — the legacy `workouts`-table functions were deleted in #278 |
-| `lib/data.ts` | TypeScript types + constants (workout categories, `RunGroup`/`RunConfig`/`RunLeader` types). Leaders are **not** a constant here — they live in the `run_leaders` DB table, read via `getRunRoster(runId)` / `getLeaderRun()` in `lib/db.ts` |
+| `lib/data.ts` | TypeScript types + constants (workout categories, `RunGroup`/`RunConfig`/`RunLeader` types). Leaders are **not** a constant here — they live in the `run_leaders` DB table, read via `getRunRoster(runId)` / `getLeaderRun()` in `lib/db.ts`. Also home to the per-run card-layout types (`CardFieldKey`, `CardTemplate`, `CardRow`, `CardFieldPlacement`) and `RunConfig.cardTemplate` (#423) |
+| `lib/cardLayout.ts` | Per-run card layout — pure resolver (#423). `resolveCardLayout(workout, layout)` turns a `CardTemplate` (or `null` → `DEFAULT_CARD_TEMPLATE`) into `ResolvedCard` (upfront/expanded rows, left/right groups), skipping fields with no value and dropping empty rows via the `hasValue` presence registry. `parseCardTemplate(raw)` safely validates the JSONB column (malformed/wrong-version → `null` → default, never throws). DOM-agnostic, node-tested. See [Per-run card layout](#per-run-card-layout-epic-423) |
+| `lib/cardFields.ts` | Pure per-field formatters for the card layout (#423) — `describeField(workout, key)` returns a `FieldContent` descriptor (text/inline/link/image/pills/detail/author) carrying the exact strings/labels the live card shows. Node-tested; keeps all rendering logic out of the React layer |
 | `lib/allRuns.ts` / `lib/allRunsData.ts` | All Runs directory — `allRuns.ts` maps a `runs` row to a directory card (`directoryRunToCard`) and computes viewer/admin affordances; `allRunsData.ts` holds the static `NBRRun` shape/seed for the club-wide run list |
 | `lib/runIdentity.ts` / `lib/runProfile.ts` | Per-run identity + profile — `runIdentity.ts` validates a run's day/time/name; `runProfile.ts` is the single source of truth for a run's `kind` and workout-type allowlist (`isWorkoutKind`, `RUN_KINDS`, `WORKOUT_TYPE_OPTIONS`), shared by the config editor and its server action |
 | `lib/runLeaders.ts` | Leader grant/revoke + Clerk-user resolution — the Clerk role grant/revoke `addRunLeaderByEmail`/`removeRunLeader` perform when a leader is provisioned or removed |
@@ -165,6 +167,7 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `app/api/vote/route.ts` | Real REST route (not a Server Action) for casting reactions — needs to be callable independent of the demo-mode short-circuit; see [Server Actions vs REST](#server-actions-vs-rest-endpoints) below |
 | `app/api/race-tag/route.ts` | Real REST route for casting a race priority tag, same shape as `app/api/vote/route.ts` |
 | `components/RacesClient.tsx` | Client component for the Races page (#238) — add-a-race, tap-to-tag priority pills, flag→fix flow. Anyone can add a race and flag a data issue; only signed-in leaders can mark a race verified or fix flagged data (`requireAuth()` in the underlying Server Actions) |
+| `components/WorkoutCardBody.tsx` | Shared, presentational, resolver-driven card body (#423, Story 2a) — calls `resolveCardLayout` + `describeField` and maps each descriptor to the existing card markup by `kind`. No data logic. Replaced `LibraryClient`'s hardcoded `WorkoutMeta`; Schedule/My Plan adopt it in later stories (they still use `WorkoutDetails.tsx` for now) |
 | `components/WorkoutFlagSheet.tsx` | Shared flag badge + view/fix bottom sheet for workouts (#209), used by both `GroupRunCard.tsx` (the per-run Group Run card, renamed from `ScheduleCard.tsx` in #356) and `LibraryClient.tsx` so a flagged workout looks the same everywhere it appears. Unlike races (3-state: unverified/flagged/verified), workouts are always leader-authored, so this is 2-state (flagged/not) — no verification step. Also exports `FlagWorkoutDrawer`, a small dedicated "what's wrong?" sheet mirroring `RacesClient.tsx`'s own flag sheet exactly — DB-only, no GitHub issue (unlike the pre-#209 `FeedbackDrawer` "workout-data" report, which is no longer involved in workout flagging at all after live review on #209's Preview deployment). Only signed-in leaders can edit reason/distance-time/instructions inline and clear the flag, or route to `/library/edit` for every other field, or to `/admin`'s existing regroup flow if the real fix is combining it with another workout |
 | `app/api/workout/infer/route.ts` | AI-assisted workout metadata inference (Claude via `@anthropic-ai/sdk`); 401s if unauthenticated |
 | `components/OnboardingTour.tsx` | Onboarding tour, powered by `driver.js` |
@@ -176,6 +179,24 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `app/admin/**` | Admin dashboard + per-run config (`app/admin/page.tsx`, `app/admin/runs/[runId]/page.tsx`, `app/admin/actions.ts`) — gated on `publicMetadata.admin === true`, distinct from the `leader` role |
 
 ---
+
+## Per-run card layout (Epic #423)
+
+A per-run, leader-configurable layout for how a run's **workout cards** display — modeled on the per-run Heylo post template (`runs.post_template`). The config is a single **surface-agnostic** `runs.card_template JSONB` column (nullable; `NULL` = the code default, no backfill), read into `RunConfig.cardTemplate`. Every **placeable field** (description, coaching notes, distance+elevation, last-ran, map link, race types, map image, route directions, energy system, HR zone, RPE, turnaround, reason, training phases, author) is positioned on three axes: **visibility** (upfront / expanded / hidden), **rows** (ordered groups within a section), and **alignment** (left / right within a row). Workout **name / type / category** and all screen chrome stay app-controlled — not placeable.
+
+The pipeline is three pure layers under a thin React component, so rendering logic is node-tested and the component is verified by visual parity on Preview:
+
+```
+runs.card_template (JSONB) ──parseCardTemplate──▶ RunConfig.cardTemplate: CardTemplate | null
+                                                          │
+WorkoutVariantRow + cardTemplate ──resolveCardLayout──▶ ResolvedCard {upfront, expanded rows; left/right}
+                                                          │   (null layout → DEFAULT_CARD_TEMPLATE; empty-value fields skipped; empty rows dropped)
+                          per field ──describeField──▶ FieldContent descriptor (text/inline/link/image/pills/detail/author)
+                                                          │
+                                   <WorkoutCardBody> maps each descriptor to the existing card markup by kind
+```
+
+**Key invariants:** the default template reproduces today's card (merging the data model alone is a visual no-op); a configured-but-valueless field renders nothing (so "map image upfront" is safe for MapMyRun routes with no image); the compound **distance** field counts as present when **any** of `distanceMiles` / `elevationGainFeet` / `distTime` is set (a workout can carry only a free-text `distTime`). **Adoption is progressive:** Story 2a wires the **Library** screen through `WorkoutCardBody` from the default layout; the editor + live preview (2b) and the Schedule / My Plan screens (3/4) adopt the same config and renderer in later stories. Full design: spec `docs/superpowers/specs/2026-10-10-configurable-card-layout-design.md`.
 
 ## Entry routing & navigation (R4a #332, part of #311)
 
