@@ -24,6 +24,30 @@ If you're a developer joining the project, read this page top to bottom first �
 
 ---
 
+## Design system (NBR tokens)
+
+The #466 NBR reskin replaced the original TigerWolves-orange palette with a small set of **semantic color tokens**, defined once in `app/globals.css` under Tailwind v4's `@theme` and consumed as utilities everywhere. Values are hardcoded to NBR; per-tenant theming is backlogged (#486).
+
+| Token (`app/globals.css`) | Utility | Role |
+|---|---|---|
+| `--color-chrome` `#0e0e0e` | `bg-chrome` | dark app bars — header, bottom nav |
+| `--color-chrome-text` / `--color-chrome-muted` | `text-chrome-text` / `text-chrome-muted` | text on chrome |
+| `--color-surface` `#f6f6f6` | `bg-surface` | page / section background |
+| `--color-card` `#ffffff` | `bg-card` | cards, inputs, raised surfaces |
+| `--color-line` `#e7e7e7` | `border-line` | all neutral borders |
+| `--color-ink` `#0e0e0e` | `text-ink` | body text |
+| `--color-muted` `#4a5464` | `text-muted` | secondary text |
+| `--color-accent` `#f0523d` | `bg-accent` / `text-accent` / `border-accent` | NBR red — primary actions, active/selected state, kickers (used sparingly) |
+
+Conventions:
+- **Neutral pill** (non-semantic classification badges, e.g. workout type): `bg-surface text-muted border border-line`.
+- **Accent is the only brand color** — it carries all primary/active/selected/kicker emphasis. Orange is retired; it is not a state.
+- **The only colors outside the tokens are two state signals:** red (`bg-red-*`, error / flagged) and green (`bg-green-500`, save-success). Everything else maps to a token.
+
+The reskin shipped across the whole app in epic #466 (Stories 1–3 + a header polish): shell/theme, All Runs, Library/Races/run-detail, and the leader write-screens (Schedule, My Plan) — all colors-only, no behavior change, merged to `main` via PR #490 on 2026-10-10.
+
+---
+
 ## Notable feature libraries
 
 These don't show up in the Stack table above because they're scoped to one specific feature rather than the app as a whole — easy to miss on a first read of the codebase, so called out explicitly here:
