@@ -26,25 +26,33 @@ If you're a developer joining the project, read this page top to bottom first �
 
 ## Design system (NBR tokens)
 
-The #466 NBR reskin replaced the original TigerWolves-orange palette with a small set of **semantic color tokens**, defined once in `app/globals.css` under Tailwind v4's `@theme` and consumed as utilities everywhere. Values are hardcoded to NBR; per-tenant theming is backlogged (#486).
+A small set of **semantic color tokens** is defined once in `app/globals.css` under Tailwind v4's `@theme` and consumed as utilities everywhere. Values are hardcoded to NBR; per-tenant theming is backlogged (#486).
+
+**Epic #510 (NBR v2) is the current source of truth.** #466's first reskin introduced an *invented* red (`#f0523d`) that was never an NBR color; #510 corrects the brand to NBR's real design system, reverse-engineered from northbrooklynrunners.org: **monochrome** base, **cyan for links only**, **square** corners, and **Jost / Mulish** type (free stand-ins for Adobe Futura PT / Europa).
 
 | Token (`app/globals.css`) | Utility | Role |
 |---|---|---|
-| `--color-chrome` `#0e0e0e` | `bg-chrome` | dark app bars — header, bottom nav |
-| `--color-chrome-text` / `--color-chrome-muted` | `text-chrome-text` / `text-chrome-muted` | text on chrome |
-| `--color-surface` `#f6f6f6` | `bg-surface` | page / section background |
+| `--color-chrome` `#000000` | `bg-chrome` | black app bars — header, bottom nav |
+| `--color-chrome-text` `#ffffff` / `--color-chrome-muted` `#9aa0a6` | `text-chrome-text` / `text-chrome-muted` | text on chrome |
+| `--color-warm` `#201a16` | `bg-warm` | warm near-black for photo scrims / panels |
+| `--color-surface` `#ffffff` | `bg-surface` | page / section background |
 | `--color-card` `#ffffff` | `bg-card` | cards, inputs, raised surfaces |
-| `--color-line` `#e7e7e7` | `border-line` | all neutral borders |
-| `--color-ink` `#0e0e0e` | `text-ink` | body text |
-| `--color-muted` `#4a5464` | `text-muted` | secondary text |
-| `--color-accent` `#f0523d` | `bg-accent` / `text-accent` / `border-accent` | NBR red — primary actions, active/selected state, kickers (used sparingly) |
+| `--color-line` `#e6e5e5` | `border-line` | all neutral hairline borders |
+| `--color-ink` `#1f1f1f` | `text-ink` | body text / primary emphasis |
+| `--color-muted` `#747474` | `text-muted` | secondary text, uppercase labels |
+| `--color-link` `#00c3eb` | `text-link` | **cyan — links only, never decoration** |
+| `--color-accent` `#1f1f1f` | `bg-accent` / `text-accent` / `border-accent` | **deprecated** — red→ink shim so not-yet-migrated components stay monochrome; removed in the epic's final story |
+| `--font-display` (Jost) | `font-display` | headings, nav, labels, buttons — Jost 400 title-case for names; Jost 500 UPPERCASE + wide tracking for labels/links/buttons |
+| `--font-sans` (Mulish) | default `font-sans` | body text |
 
 Conventions:
-- **Neutral pill** (non-semantic classification badges, e.g. workout type): `bg-surface text-muted border border-line`.
-- **Accent is the only brand color** — it carries all primary/active/selected/kicker emphasis. Orange is retired; it is not a state.
-- **The only colors outside the tokens are two state signals:** red (`bg-red-*`, error / flagged) and green (`bg-green-500`, save-success). Everything else maps to a token.
+- **Monochrome base; cyan (`text-link`) for links only** — inline text links (View route ↗, Map ↗, Show details) are cyan; button-shaped controls (Edit schedule/Edit in library) are **ink outline**, not cyan, not filled.
+- **Workout type = bare uppercase label**, not a rounded pill (Jost 500, `text-muted`, wide tracking).
+- **Square corners** — cards are flat hairline-bordered (no `rounded-*`, no shadow); the soonest run's card gets a 3px ink **left-rule** ("NEXT UP") instead of a colored border.
+- **Flag / "Issue reported" state is monochrome** (ink outline) — red was removed as a brand color. Green (`bg-green-500`, save-success) remains the one state signal outside the palette.
+- **Card-skin constants live in [`lib/cardStyles.ts`](#key-files)** — `CARD_LINK`, `TYPE_LABEL`, `SQUARE_LABEL(+_BASE)`, `NEXT_UP_LABEL`, `OUTLINE_BTN`, `CARD_NAME` — the single source so the card styling can't drift across the shared body + each screen's card frame.
 
-The reskin shipped across the whole app in epic #466 (Stories 1–3 + a header polish): shell/theme, All Runs, Library/Races/run-detail, and the leader write-screens (Schedule, My Plan) — all colors-only, no behavior change, merged to `main` via PR #490 on 2026-10-10.
+**Shipped so far (epic #510):** Story 1 — tokens + fonts + chrome (Header, BottomNav), PR #518; Story 2 — shared workout-card reskin across My Plan / Schedule / Library (one shared renderer, test-locked by an e2e characterization spec), PR #519. Still pending: hero mastheads + B&W photography (Story 3), browse screens Library/Races polish (Story 4), the card-layout config screen (Story 5). The earlier #466 reskin (merged via PR #490, 2026-10-10) established the chrome/content split this epic keeps.
 
 ---
 
@@ -144,6 +152,7 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `lib/data.ts` | TypeScript types + constants (workout categories, `RunGroup`/`RunConfig`/`RunLeader` types). Leaders are **not** a constant here — they live in the `run_leaders` DB table, read via `getRunRoster(runId)` / `getLeaderRun()` in `lib/db.ts`. Also home to the per-run card-layout types (`CardFieldKey`, `CardTemplate`, `CardRow`, `CardFieldPlacement`) and `RunConfig.cardTemplate` (#423) |
 | `lib/cardLayout.ts` | Per-run card layout — pure resolver (#423). `resolveCardLayout(workout, layout)` turns a `CardTemplate` (or `null` → `DEFAULT_CARD_TEMPLATE`) into `ResolvedCard` (upfront/expanded rows, left/right groups), skipping fields with no value and dropping empty rows via the `hasValue` presence registry. `parseCardTemplate(raw)` safely validates the JSONB column (malformed/wrong-version → `null` → default, never throws). DOM-agnostic, node-tested. See [Per-run card layout](#per-run-card-layout-epic-423) |
 | `lib/cardFields.ts` | Pure per-field formatters for the card layout (#423) — `describeField(workout, key)` returns a `FieldContent` descriptor (text/inline/link/image/pills/detail/author) carrying the exact strings/labels the live card shows. Node-tested; keeps all rendering logic out of the React layer |
+| `lib/cardStyles.ts` | NBR card-skin class-string constants (#512, epic #510 Story 2) — `CARD_LINK` (cyan inline link), `TYPE_LABEL` (bare uppercase type label), `SQUARE_LABEL`/`SQUARE_LABEL_BASE` (square phase/race chip), `NEXT_UP_LABEL` (ink eyebrow), `OUTLINE_BTN` (ink-outline button), `CARD_NAME` (Jost 400 name). Single source consumed by `WorkoutCardBody` + each screen's card frame so the card skin can't drift. Presentation-only; asserted via Preview, not unit tests (see [Design system](#design-system-nbr-tokens)) |
 | `lib/allRuns.ts` / `lib/allRunsData.ts` | All Runs directory — `allRuns.ts` maps a `runs` row to a directory card (`directoryRunToCard`) and computes viewer/admin affordances; `allRunsData.ts` holds the static `NBRRun` shape/seed for the club-wide run list |
 | `lib/runIdentity.ts` / `lib/runProfile.ts` | Per-run identity + profile — `runIdentity.ts` validates a run's day/time/name; `runProfile.ts` is the single source of truth for a run's `kind` and workout-type allowlist (`isWorkoutKind`, `RUN_KINDS`, `WORKOUT_TYPE_OPTIONS`), shared by the config editor and its server action |
 | `lib/runLeaders.ts` | Leader grant/revoke + Clerk-user resolution — the Clerk role grant/revoke `addRunLeaderByEmail`/`removeRunLeader` perform when a leader is provisioned or removed |
@@ -167,7 +176,7 @@ Writes: app/actions.ts → requireAuth() → lib/db.ts mutation → updateTag('t
 | `app/api/vote/route.ts` | Real REST route (not a Server Action) for casting reactions — needs to be callable independent of the demo-mode short-circuit; see [Server Actions vs REST](#server-actions-vs-rest-endpoints) below |
 | `app/api/race-tag/route.ts` | Real REST route for casting a race priority tag, same shape as `app/api/vote/route.ts` |
 | `components/RacesClient.tsx` | Client component for the Races page (#238) — add-a-race, tap-to-tag priority pills, flag→fix flow. Anyone can add a race and flag a data issue; only signed-in leaders can mark a race verified or fix flagged data (`requireAuth()` in the underlying Server Actions) |
-| `components/WorkoutCardBody.tsx` | Shared, presentational, resolver-driven card body (#423, Story 2a) — calls `resolveCardLayout` + `describeField` and maps each descriptor to the existing card markup by `kind`. No data logic. Replaced `LibraryClient`'s hardcoded `WorkoutMeta`; Schedule/My Plan adopt it in later stories (they still use `WorkoutDetails.tsx` for now) |
+| `components/WorkoutCardBody.tsx` | Shared, presentational, resolver-driven card body (#423, Story 2a) — calls `resolveCardLayout` + `describeField` and maps each descriptor to the existing card markup by `kind`. No data logic. Now adopted by **Library, My Plan (#503), and Schedule/per-run (#516/#517)** — one renderer across all three. NBR-reskinned in #512 via the `lib/cardStyles.ts` constants (cyan links, square uppercase chips, Jost); the card *frames* (wrapper, name, type label, flag state) live in each screen's component and were reskinned alongside |
 | `components/WorkoutFlagSheet.tsx` | Shared flag badge + view/fix bottom sheet for workouts (#209), used by both `GroupRunCard.tsx` (the per-run Group Run card, renamed from `ScheduleCard.tsx` in #356) and `LibraryClient.tsx` so a flagged workout looks the same everywhere it appears. Unlike races (3-state: unverified/flagged/verified), workouts are always leader-authored, so this is 2-state (flagged/not) — no verification step. Also exports `FlagWorkoutDrawer`, a small dedicated "what's wrong?" sheet mirroring `RacesClient.tsx`'s own flag sheet exactly — DB-only, no GitHub issue (unlike the pre-#209 `FeedbackDrawer` "workout-data" report, which is no longer involved in workout flagging at all after live review on #209's Preview deployment). Only signed-in leaders can edit reason/distance-time/instructions inline and clear the flag, or route to `/library/edit` for every other field, or to `/admin`'s existing regroup flow if the real fix is combining it with another workout |
 | `app/api/workout/infer/route.ts` | AI-assisted workout metadata inference (Claude via `@anthropic-ai/sdk`); 401s if unauthenticated |
 | `components/OnboardingTour.tsx` | Onboarding tour, powered by `driver.js` |
